@@ -6,7 +6,7 @@ SiegeX adds siege doors and their timer, breakable doors, swimmable water, a pre
 
 ## What you need
 
-* SiegeX, Workshop 3861831829
+* SiegeX, Workshop 3861831829    e62ee095
 * A siege map (Most sg_ maps that work with SiegePlusPlus will work with SiegeX)
 
 Supports running with Siege2.0-TEH, for its weapons, lifeforms, balance and bot plans.
