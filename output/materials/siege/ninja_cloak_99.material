@@ -1,0 +1,6 @@
+shader = "cinematics/vfx_materials/distort.surface_shader"
+normalMap = "%inherit"
+specularMap = "materials/siege/ninja_cloak_black.dds"
+emissiveMap = "materials/siege/ninja_cloak_black.dds"
+distortAmount = 0.99
+maxRange = 0

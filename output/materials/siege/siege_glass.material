@@ -1,0 +1,6 @@
+shader = "shaders/Model_blend.surface_shader"
+albedoMap = "materials/siege/siege_glass.dds"
+normalMap = "materials/siege/siege_glass_normal.dds"
+specularMap = "materials/siege/siege_glass_spec.dds"
+surface = "metal"
+opacityMap = "materials/siege/siege_glass_alpha.dds"

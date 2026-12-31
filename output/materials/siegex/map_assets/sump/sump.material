@@ -1,0 +1,8 @@
+shader = "materials/siegex/map_assets/sump/sump.surface_shader"
+normalMap = "models/props/descent/descent_watertreatment_tank_water_01.dds"
+speed1 = 0.022
+speed2 = 0.046
+scale1 = 0.009
+scale2 = 0.015
+transmissionColor = [0.52, 0.54, 0.355]
+surface = "water"

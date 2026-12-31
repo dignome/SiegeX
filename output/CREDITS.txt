@@ -1,0 +1,85 @@
+SiegeX - origin and credits
+
+SiegeX is based on SiegeX++, which is based on [CN] Siege++++. The siege game mode
+goes back to ns2siege+ by ZycaR.
+
+* ns2siege+ by ZycaR (2016). The original mode: siege doors, cleanup volumes, round
+  times and the door timer bar. SiegeX still contains parts of its code.
+  https://github.com/ZycaR/NS2_SiegePlus
+* SiegePlusPlus by Nin (Workshop 876735654). Continues ns2siege+. A few lines in SiegeX
+  match it, so it is probably a step between ns2siege+ and [CN] Siege++++. The "classic"
+  announcements in sound/sgx_doors are the ones in its sound/siegeroom. Who spoke them is
+  not recorded there.
+  https://github.com/TheRealNin/SiegePlusPlus
+* [CN] Siege++++ by T1Mba (Workshop 2974818616). The direct base of SiegeX++.
+* SiegeMod by Kyle Abent (2015), from the NS2 CustomEntitesMod by JimWest (2012). The
+  breakable door (func_door) is modelled on theirs.
+  https://github.com/KyleAbent/ns2siege
+* NS2: Combat by Faultline Games and Unknown Worlds Entertainment (2014), by way of
+  "Devour (fixed)" (Workshop 2798421339) and the TEH siege mod pack. The strike
+  timing of a devoured marine. The stomach he sees is SiegeX's own, his arms and axe NS2's.
+* Kokoro, a speech model by hexgrad (Apache License 2.0). It spoke the "voice1" and "voice2"
+  announcements in sound/sgx_doors.
+  https://github.com/hexgrad/kokoro
+* TheDudes Server Files. The Gorge structure requests are adapted from it.
+* Natural Selection 2 by Unknown Worlds Entertainment. The game's own code and assets.
+
+Some textures come from Natural Selection 1, see the notice below.
+
+===============================================================================
+Textures from Natural Selection 1, GNU General Public License version 3
+===============================================================================
+
+These files come from ns.wad, the texture file of Natural Selection 1, as published at
+https://github.com/unknownworlds/NS
+
+    materials/siegex/map_assets/sump/0nos_switch/0nos_switch.dds       +0~nos_switch
+    materials/siegex/map_assets/sump/anos_switch/anos_switch.dds       +a~nos_switch
+    materials/siegex/map_assets/sump/wall_lab6/wall_lab6.dds           wall_lab6
+    materials/siegex/map_assets/circuit01_fit/circuit01_fit.dds        circuit01
+    materials/siegex/map_assets/nsgrate2_fit/nsgrate2_fit.dds          {nsgrate2
+    materials/siegex/map_assets/nsgrate2_fit/nsgrate2_fit_alpha.dds    {nsgrate2
+
+Copyright (C) 2014 Unknown Worlds Entertainment, Inc. The Natural Selection 1 readme names
+"Squeal Like A Pig" as lead artist for the level textures; who made each one is not recorded.
+
+They are used here under the GNU General Public License, version 3. Its text is in
+GPL-3.0.txt beside this file. They come without any warranty. The MIT licence of SiegeX does
+not cover them.
+
+Changed for SiegeX in December 2026: all were converted to DDS. circuit01 was resized from
+160 x 160 and nsgrate2 from 192 x 256, both to 256 x 256, and the blue parts of nsgrate2
+were made transparent. The original images are in ns.wad in the repository above.
+
+===============================================================================
+Notice shipped with ns2siege+ and SiegePlusPlus
+===============================================================================
+
+ns2siege+ code should contain modified fragments of original NaturalSelection2 source codes.
+
+The following license is applied on code which is not excluded by NaturalSelection2 license.
+For more information, visit us at http://www.unknownworlds.com
+
+===============================================================================
+
+MIT License for ns2siege+
+Copyright (c) 2012 LoDC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and 
+associated documentation files (the "Software"), to deal in the Software without restriction, 
+including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, 
+and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, 
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial 
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT 
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, 
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+===============================================================================
+
+(end of COPYRIGHT)

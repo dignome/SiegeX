@@ -1,0 +1,34 @@
+<shader>
+	<!-- SiegeX: the Ninja Cloak's device in the marine's own hands. The glow picture's alpha tells the parts of its
+	     display apart: 1/7 to 5/7 the charge bars, 6/7 the star, 1 everything else. Cloak.lua sets "charge" (0 to 1,
+	     how many bars are lit) and "ready" (1: the star is lit, the cloak can be used or is on). -->
+	<inputs>
+		<input name="albedoMap" type="texture" address="wrap" />
+		<input name="normalMap" type="texture" address="wrap" />
+		<input name="specularMap" type="texture" address="wrap" />
+		<input name="emissiveMap" type="texture" address="wrap" srgb="true"/>
+		<input name="highlight" type="float">0.0</input>
+		<input name="charge" type="float">1.0</input>
+		<input name="ready" type="float">1.0</input>
+	</inputs>
+	<code>
+	<![CDATA[
+		void MaterialShader(in Material_Input input, inout Material material)
+		{
+			float4 spec = tex2D(specularMap, input.texCoord);
+			float4 glow = tex2D(emissiveMap, input.texCoord);
+			float part = floor(glow.a * 7 + 0.5);
+			float amount = saturate(charge * 5 - part + 1);
+			float isBar = step(part, 5.5);
+			float isStar = step(part, 6.5) - isBar;
+			float show = 1 - 0.93 * (isBar * (1 - amount) + isStar * (1 - saturate(ready)));
+			material.albedo = tex2D(albedoMap, input.texCoord).rgb;
+			material.tsNormal = tex2D(normalMap, input.texCoord).rgb * 2 - 1;
+			material.specular = spec.rgb;
+			material.gloss = spec.a;
+			material.emissive = glow.rgb * show;
+			material.id = highlight;
+		}
+	]]>
+	</code>
+</shader>

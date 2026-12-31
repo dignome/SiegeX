@@ -1,0 +1,58 @@
+<shader>
+	<!-- SiegeX: the Shield Generator's core. Threads of energy crawl over a dark ball, with a slower layer that seems to
+	     lie inside it. Worked out from the direction of the surface, so the texture layout has no seams to show. -->
+	<inputs>
+		<input name="noiseMap" type="texture" address="wrap"/>
+	</inputs>
+	<params>
+		<param name="wsNormal">true</param>
+		<param name="vsNormal">true</param>
+	</params>
+	<code>
+	<![CDATA[
+		float3 around(in float3 dir, in float3 weight, in float size, in float3 drift)
+		{
+			float3 p = dir * size + drift;
+			float3 a = tex2D(noiseMap, p.yz).rgb;
+			float3 b = tex2D(noiseMap, p.zx).rgb;
+			float3 c = tex2D(noiseMap, p.xy).rgb;
+			return a * weight.x + b * weight.y + c * weight.z;
+		}
+		void MaterialShader(in Material_Input input, inout Material material)
+		{
+			float3 dir = normalize(input.wsNormal);
+			float3 weight = dir * dir;
+			weight = weight * weight;
+			weight = weight / (weight.x + weight.y + weight.z);
+			float3 slow = around(dir, weight, 0.22, float3(0.011, -0.017, 0.013) * time);
+			float3 bent = normalize(dir + (slow - 0.5) * 1.1);
+			float3 fast = around(bent, weight, 0.30, float3(-0.023, 0.031, 0.019) * time);
+
+			// Threads where the noise crosses its middle.
+			float thread = 1 - saturate(abs(fast.r - 0.5) * 9);
+			float fine = 1 - saturate(abs(fast.g - 0.52) * 14);
+			thread = thread * thread;
+			fine = fine * fine;
+
+			// The inner layer hangs on the view, so it shifts against the outer one as you walk past.
+			float2 look = input.vsNormal.xy;
+			float2 swirl = float2(look.x * 0.16 + time * 0.012, look.y * 0.16 - time * 0.017) + (slow.rg - 0.5) * 0.10;
+			float deep = tex2D(noiseMap, swirl).b;
+			float facing = saturate(abs(input.vsNormal.z));
+			float rim = 1 - facing;
+			rim = rim * rim;
+			float breath = 0.90 + 0.10 * sin(time * 2.1);
+
+			float3 glow = float3(0.001, 0.006, 0.022);
+			glow += float3(0.004, 0.050, 0.160) * deep * deep * deep * facing;
+			glow += float3(0.020, 0.200, 0.560) * (0.70 * thread + 0.28 * fine);
+			glow += float3(0.420, 0.620, 0.700) * thread * thread * thread * (0.35 + 0.65 * deep);
+			glow += float3(0.010, 0.130, 0.330) * rim * rim;
+			material.albedo = float3(0.010, 0.020, 0.030);
+			material.specular = float3(0.35, 0.40, 0.45);
+			material.gloss = 0.85;
+			material.emissive = glow * breath;
+		}
+	]]>
+	</code>
+</shader>

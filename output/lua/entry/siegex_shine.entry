@@ -1,0 +1,5 @@
+-- Shine (priority 50) preloads prediction plugins during its FileHooks phase.
+modEntry = {
+    FileHooks = "lua/siegex/ShineHooks.lua",
+    Priority = 55
+}

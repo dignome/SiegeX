@@ -1,0 +1,128 @@
+<shader>
+	<!-- SiegeX: the stomach wall round a swallowed marine. lua/siegex/DevourAxe.lua sets level, beat, digest and the wounds
+	     (direction from his eyes, roll, how far open). -->
+	<inputs>
+		<input name="albedoMap" type="texture" address="wrap" srgb="true"/>
+		<input name="normalMap" type="texture" address="wrap"/>
+		<input name="specularMap" type="texture" address="wrap"/>
+		<input name="maskMap" type="texture" address="wrap"/>
+		<input name="dripMap" type="texture" address="wrap"/>
+		<input name="level" type="float">-0.45</input>
+		<input name="beat" type="float">0.0</input>
+		<input name="digest" type="float">0.0</input>
+		<input name="w0x" type="float">0.0</input>
+		<input name="w0y" type="float">0.0</input>
+		<input name="w0z" type="float">0.0</input>
+		<input name="w0r" type="float">0.0</input>
+		<input name="w0t" type="float">0.0</input>
+		<input name="w1x" type="float">0.0</input>
+		<input name="w1y" type="float">0.0</input>
+		<input name="w1z" type="float">0.0</input>
+		<input name="w1r" type="float">0.0</input>
+		<input name="w1t" type="float">0.0</input>
+		<input name="w2x" type="float">0.0</input>
+		<input name="w2y" type="float">0.0</input>
+		<input name="w2z" type="float">0.0</input>
+		<input name="w2r" type="float">0.0</input>
+		<input name="w2t" type="float">0.0</input>
+		<input name="w3x" type="float">0.0</input>
+		<input name="w3y" type="float">0.0</input>
+		<input name="w3z" type="float">0.0</input>
+		<input name="w3r" type="float">0.0</input>
+		<input name="w3t" type="float">0.0</input>
+		<input name="w4x" type="float">0.0</input>
+		<input name="w4y" type="float">0.0</input>
+		<input name="w4z" type="float">0.0</input>
+		<input name="w4r" type="float">0.0</input>
+		<input name="w4t" type="float">0.0</input>
+	</inputs>
+	<params>
+		<param name="osPosition">true</param>
+		<param name="vsNormal">true</param>
+	</params>
+	<code>
+	<![CDATA[
+		void gash(in float3 dir, in float3 at, in float roll, in float wide, inout float open, inout float rim, inout float blood)
+		{
+			if (wide > 0.001)
+			{
+				float3 side = normalize(cross(float3(0, 1, 0.01), at + float3(0, 0, 0.001)));
+				float3 up = cross(at, side);
+				float2 p = float2(dot(dir, side), dot(dir, up));
+				float2 q = float2(p.x * cos(roll) + p.y * sin(roll), p.y * cos(roll) - p.x * sin(roll));
+				float front = step(0.2, dot(dir, at));
+				q.y += 0.010 * sin(q.x * 13 + roll * 9) + 0.004 * sin(q.x * 47 + roll * 31) + 0.0025 * sin(q.x * 151 + sin(q.x * 23) * 3);
+				float along = saturate(1 - q.x * q.x / 0.085);
+				float gap = abs(q.y) - 0.046 * wide * sqrt(along) * (0.8 + 0.2 * sin(q.x * 29 + roll * 17));
+				open = max(open, front * step(0.001, along) * saturate(-gap * 90 + 0.5));
+				rim = max(rim, front * saturate(1 - abs(gap - 0.004) * 60) * saturate(along * 5) * wide);
+				float run = saturate(1 - abs(p.x + 0.02 * sin(p.y * 23)) * 5) * saturate(-p.y * 9) * saturate(1 + p.y * 1.7);
+				blood = max(blood, front * run * wide * (0.55 + 0.45 * sin(p.x * 120 + sin(p.y * 15) * 2)));
+			}
+		}
+		void MaterialShader(in Material_Input input, inout Material material)
+		{
+			float3 pos = input.osPosition.xyz;
+			float3 dir = normalize(pos);
+			float3 mask = tex2D(maskMap, input.texCoord).rgb;
+			float3 albedo = tex2D(albedoMap, input.texCoord).rgb;
+			float3 normal = tex2D(normalMap, input.texCoord).rgb * 2 - 1;
+			float4 spec = tex2D(specularMap, input.texCoord);
+
+			// Slime creeping down the folds.
+			float2 slide = float2(pos.x - pos.z * 0.6 + pos.y * 0.5, pos.y * 1.2 + pos.z * 0.5) * 3;
+			float3 a = tex2D(dripMap, slide + float2(0.01, 0.035) * time).rgb * 2 - 1;
+			float3 b = tex2D(dripMap, slide * 1.7 + float2(-0.02, 0.055) * time).rgb * 2 - 1;
+			float wet = saturate(spec.a * 1.6 - 0.75);
+			normal.xy += (a.xy + b.xy) * 0.16 * wet;
+
+			// Axe wounds.
+			float open = 0;
+			float rim = 0;
+			float blood = 0;
+			gash(dir, float3(w0x, w0y, w0z), w0r, w0t, open, rim, blood);
+			gash(dir, float3(w1x, w1y, w1z), w1r, w1t, open, rim, blood);
+			gash(dir, float3(w2x, w2y, w2z), w2r, w2t, open, rim, blood);
+			gash(dir, float3(w3x, w3y, w3z), w3r, w3t, open, rim, blood);
+			gash(dir, float3(w4x, w4y, w4z), w4r, w4t, open, rim, blood);
+			albedo = lerp(albedo, float3(0.22, 0.004, 0.004), saturate(blood) * 0.8);
+			albedo = lerp(albedo, float3(0.70, 0.13, 0.10), saturate(rim) * 0.65);
+			albedo = lerp(albedo, float3(0.10, 0.002, 0.003) * (0.5 + 0.5 * sin(dot(dir, float3(170, 40, 90)))), open);
+			spec = lerp(spec, float4(0.8, 0.7, 0.7, 0.95), saturate(blood + rim) * 0.7);
+
+			// Light through the living wall: thin ridges glow, the veins throb, a slow wave runs along it.
+			float wave = 0.65 + 0.35 * sin(pos.z * 5 - time * 1.57);
+			float edge = 1 - saturate(abs(input.vsNormal.z));
+			// His own lamp, worked out here so the chamber never goes black: full on what faces him, less with
+			// distance, broken up by the fine bumps, with a wet highlight.
+			float face = saturate(abs(input.vsNormal.z) * normal.z + dot(normal.xy, float2(0.35, 0.45)));
+			float lamp = face * face / (0.55 + 1.5 * dot(pos, pos));
+			float shine = pow(face, 24) * wet + pow(saturate(a.x * b.y * 2.2 + face * 0.55), 6) * wet * 0.5;
+			float3 glow = albedo * (0.10 + 0.14 * mask.r + 0.95 * lamp) + float3(1, 0.86, 0.72) * shine * lamp * 0.30;
+			glow += float3(0.62, 0.085, 0.035) * mask.b * wave * (0.20 + 0.20 * beat + 0.25 * edge);
+			glow += float3(0.55, 0.015, 0.05) * mask.g * beat * 0.22;
+			glow *= 1 - 0.85 * open;
+			glow += float3(0.9, 0.05, 0.02) * (rim * 0.06 + open * 0.035) * (0.6 + 0.4 * beat);
+
+			// The acid: its light from below, foam where it touches, the wall under it.
+			float under = level + 0.012 * sin(pos.x * 17 + time * 1.3) + 0.010 * sin(pos.z * 21 - time * 1.1) - pos.y;
+			float near = saturate(1 + under * 3.2);
+			float3 acid = float3(0.42, 0.52, 0.04);
+			glow += acid * near * near * (0.05 + 0.10 * digest) * (0.4 + mask.r);
+			float foam = saturate(1 - abs(under) * 38) * (0.6 + 0.4 * sin(pos.x * 90 + pos.z * 70 + time * 2));
+			albedo = lerp(albedo, float3(0.75, 0.78, 0.42), foam * 0.8);
+			glow += float3(0.55, 0.6, 0.15) * foam * 0.18;
+			albedo = lerp(albedo, albedo * float3(0.7, 0.75, 0.25), saturate(under * 12));
+			// The longer he is in there, the more it eats at everything.
+			albedo = lerp(albedo, albedo * float3(0.86, 0.95, 0.55), digest * 0.6);
+
+			material.albedo = albedo;
+			material.tsNormal = normalize(normal);
+			material.specular = spec.rgb;
+			material.gloss = spec.a;
+			material.emissive = glow;
+			material.id = 0;
+		}
+	]]>
+	</code>
+</shader>

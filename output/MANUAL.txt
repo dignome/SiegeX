@@ -1,0 +1,1147 @@
+SIEGEX - MANUAL FOR SERVER OPERATORS
+
+SiegeX is a siege mode for Natural Selection 2, build 347. It runs with or
+without Siege2.0-TEH. This manual covers setting up a server and changing SiegeX's settings.
+Section 9 is for map makers. Sections 10 to 12 are for authors of other mods: the Drone Carrier, the
+dragon Lerk, and your own door and sudden death announcements.
+
+
+1. SETTING UP
+
+Mods for the server, as Workshop numbers for MapCycle.json:
+
+    3861831829   SiegeX
+    3829798851   Siege2.0-TEH, if you want to play with it
+
+and the Workshop number of each map, in that map's own entry.
+
+Without Siege2.0-TEH you play the standard game with SiegeX's siege rules. What then differs:
+
+* No devour, and none of TEH's other weapons, lifeforms, balance and upgrades. The devour
+  settings in section 3 do nothing.
+* The door times of a map are played as they are. TEH opens front doors after 4:00 at the latest.
+* Each team starts with 600 resources and each player with 100, unless you set something else, see
+  startingResources in section 3.
+* The standard game's supply limit ("supply" in section 3 does nothing), and its own rules for who wins.
+* Bot commanders use the standard game's plan with SiegeX's rules on top. The ARCs are SiegeX's, as
+  with TEH: built shortly before the siege doors open, kept in base, then driven to the siege room.
+* The marine bot commander researches what the standard game has, Jetpacks at the Advanced Armory
+  included, and needs one Prototype Lab. A base may spread over several rooms.
+* At first half of the alien bots are Gorges and build. Two minutes before the front doors open
+  they change for the attack and gather there, see alienBuilders in section 3. The attacks after that are SiegeX's own, as with TEH.
+
+At the start the server log says "[siegex] Running without TEH".
+
+Do not run these beside SiegeX:
+
+    876735654    SiegePlusPlus (Siege++)
+    3847197219   SiegeX++
+
+
+2. THE SETTINGS FILE, SiegeX.json
+
+SiegeX keeps its files in a folder named siegex inside the server's config folder, the one
+with MapCycle.json. If there is no SiegeX.json yet, it makes one at the start, a copy of
+SiegeX.default.json beside this manual. A SiegeX.json that is already there is never replaced,
+also when the mod updates. So something new in the default file reaches your server only if you
+copy it over yourself. Only your own commands write into it: !sxset, see section 5, and !sxspawn
+with save or remove, see section 4.
+
+    <config folder>/siegex/SiegeX.json                  the settings
+    <config folder>/siegex/SiegeX.backup.json           the settings before a command last wrote
+    <config folder>/siegex/logs/bots/siegex_bots_...    the bot logs, if switched on
+
+* It is read at every map change. To use a change without one, type sx_reload in the server
+  console, or !sxreload in chat as a Shine admin. See section 5.
+* What you leave out keeps SiegeX's default, also when a later version changes the default.
+* The new file sets the Ninja Cloak on sg_geeksiege_v332 and one extra Phase Gate position each on
+  sg_descent, sg_supersiege9001 and sg_undermine. Nothing under "example" is used: copy what you
+  want to change out of it, to the top level of the file.
+* A wrong value is ignored and the server log says why. See section 6.
+
+A complete file:
+
+    {
+      "preCombat": { "maxPlayers": 8, "skip": [ "Hollow" ] },
+      "startingShieldGenerator": true,
+      "times": { "suddenDeath": 25 },
+      "bots": { "arcs": 5, "log": 1 },
+      "maps": {
+        "sg_froyo":    { "suddenDeath": 23 },
+        "sg_siege2k4": { "siege": 12, "siege2": 21 }
+      }
+    }
+
+JSON rules that are easy to miss: names and text go in "double quotes", there is a comma
+between entries but none after the last one, true and false have no quotes, and comments
+are not allowed.
+
+
+3. GENERAL SETTINGS
+
+Pre-combat is the practice arena players can enter before the front doors open.
+These go inside "preCombat": { }
+
+    Name                Default  Allowed       Meaning
+    enabled             true     true, false   false: no arena on any map. true does not turn it
+                                               on for a map whose maker switched it off.
+    share               1/3      0.05 to 1     Share of each team that may be inside at once.
+                                               Bots count as part of the team's size.
+    minPlayers          2        1 to 50       At least this many places per team.
+    maxPlayers          10       1 to 50       At most this many places per team.
+    afkSeconds          30       10 to 600     A player who touches nothing for this long is
+                                 or 0          taken out and put down beside the pad.
+                                               0: never.
+    protectionSeconds   8        0 to 60       Spawn protection after each start. It ends early
+                                               on leaving the spawn or attacking. 0: none.
+    respawnSeconds      3        0 to 30       Wait after a death in the arena. 0: none.
+    endBeforeFront      30       10 to 180     Pre-combat ends this many seconds before the front
+                                               doors open. Changed while it runs, players still
+                                               get ten seconds of warning. If the front doors
+                                               open sooner than this, there is no pre-combat.
+    skip                [ ]      arena names   Arenas to leave out of the random choice: Foundry,
+                                               Floodworks, Greenhouse, Hollow. An arena the map's
+                                               maker chose is still used.
+
+To let everybody in: "share": 1, "maxPlayers": 50
+
+These stand on their own, not inside another group:
+
+    startingShieldGenerator   true   true, false   A finished Shield Generator in the marine
+                                                   base at the start of each round. Section 4
+                                                   has their places for single maps.
+    announcer                 "voice2"             What is heard when the doors open and at
+                                                   sudden death.
+                                       "voice2"    A British voice, with an echo.
+                                       "voice1"    An American voice, with the same echo.
+                                       "classic"   The lines of the old Siege mods.
+                                       "custom"    Those of another mod on the server that
+                                                   brings its own (section 12). Without one,
+                                                   voice2 is heard.
+    gorgeGroup                false  true, false   true: a Gorge can lead the Whips and chambers it put
+                                                   down as an attack group and set attack
+                                                   waypoints. Needs Siege2.0-TEH or the Gorge Toys
+                                                   mod: the standard Gorge has nothing that walks.
+                                                   Keys: G at a Whip takes it in or out, G
+                                                   elsewhere leads the group or lets it go, G held
+                                                   clears it, H sets an attack waypoint (three
+                                                   at most, one more removes the oldest),
+                                                   H held clears the waypoints. Each player can
+                                                   change both keys: Options, Mods, SiegeX.
+    relevancyDistance         -      40 to 100     How far away players still see others and
+                                                   structures, in metres. Left out: what the map
+                                                   sets, else the game's 40. More costs server
+                                                   performance: 60 covers more than twice the
+                                                   area of 40. Changes come with the next map
+                                                   change, not with sx_reload.
+    arcRangeOutsideSiege      -      8 to 26       How far an ARC reaches while it stands outside
+                                                   the siege rooms, in metres. Left out: what the
+                                                   map sets, else the game's 26. sg_siege2k4 sets 13
+                                                   and sg_geeksiege_v332 sets 20.
+    arcRangeInsideSiege       -      8 to 26       The same while it stands in a siege room.
+                                                   sg_geeksiege_v332 sets 15, and SiegeX has 22
+                                                   for sg_bumrush. Too short and no ARC reaches
+                                                   a hive from there.
+
+A siege room is one with "siege" in its name and no alien tech point in it, or what the map's
+"siegeRooms" says (section 4). On a map without one neither setting does anything. The
+commander's circle shows the range where the ARC stands. An ARC never reaches anything closer
+than 7 m.
+
+Starting resources. These go inside "startingResources": { }
+
+    team      -          0 to 2000      What each team starts with. A team can hold 200. The rest is
+                                        kept back and fills it up again as it spends, until it is
+                                        used up.
+    player    -          0 to 100       What each player starts with.
+    useMap    false      true, false    true: what the map sets itself goes before team and player.
+                                        Many maps made for Siege++ set 60 and 15.
+    freeUntilFront  -    true, false    true: until the front doors open everything is free. Players
+                                        are kept at 100 and teams at 200, and go on with that when
+                                        the doors open. What a team has above 200 is kept for then.
+                                        false: never, with Siege2.0-TEH too. Left out: free with
+                                        Siege2.0-TEH, which does this itself, not free without it.
+
+What you leave out stays Siege2.0-TEH's own when you play with it, and is 600 for a team and 100 for
+a player without it. An amount you set counts with TEH too, and there it also ends TEH's free refill
+before the front doors open: 50 for a player means he starts with 50 and is not kept at 100. The same
+goes for the amounts of a map with useMap. With "freeUntilFront": true the refill stays.
+
+    "startingResources": { "team": 400, "player": 50 }
+
+For single maps see section 4.
+
+What players earn. These go inside "playerIncome": { }
+
+    enabled   false      true, false    true: every resource tower gives each player perTower every
+                                        six seconds. false: Siege2.0-TEH handles it, and without it
+                                        the game's 0.1 counts.
+    perTower  0.125      0 to 5         Only with "enabled": true. 0.125 is what TEH gives, SiegeX++ has
+                                        0.175. Commanders earn nothing, as usual.
+
+    "playerIncome": { "enabled": true, "perTower": 0.175 }
+
+How much supply each team has. These go inside "supply": { }, for each team by itself:
+
+    marines   start      260    0 to 2000    What the marines have from the beginning.
+              perBase    40     0 to 500     More for every finished Command Station.
+    aliens    start      200    0 to 2000    What the aliens have from the beginning.
+              perBase    40     0 to 500     More for every finished Hive.
+
+    "supply": { "marines": { "start": 300 }, "aliens": { "start": 200, "perBase": 60 } }
+
+    Whole numbers. What you leave out keeps its default. Only with Siege2.0-TEH: without it the
+    standard game's own limit counts. A team never gets more than 3000 in all. A lower limit takes
+    nothing away that already stands, but nothing that needs supply can be added until there is
+    room again.
+
+An empty commander's chair. These go inside "commanderReturn": { }
+
+    enabled   true       true, false    true: when a team has no commander during a round, a
+                                        commander bot takes over after a while. A person can
+                                        take the chair back at any time.
+    seconds   30         5 to 600       How long the chair has to be empty.
+
+    "commanderReturn": { "enabled": true, "seconds": 60 }
+
+    Not while nobody is on the server, and not for aliens in Origin Form (Siege2.0-TEH), who play
+    without a commander. In Combat Engineers the marines build for themselves, but the bot still
+    scans, beacons, places sentries and runs the ARCs. The bot needs a free player slot and leaves at
+    the end of the round.
+
+A marine swallowed by an Onos. These go inside "devour": { }
+
+    Name      Default    Allowed        Meaning
+    mode      "normal"   "normal"       Siege2.0-TEH's own devour: he punches his way out.
+                         "axe"          He stands in SiegeX's stomach and chops his way out
+                                        with his axe.
+                         "random"       One or the other, by chance for each marine swallowed.
+    axeChance 0.5        0 to 1         Only for "random": how often it is the axe. 0.25 is
+                                        one time in four.
+    axeDamage 75         1 to 1000      Damage per blow with the axe, before weapon
+                                        upgrades. Without the axe a blow always does
+                                        what Siege2.0-TEH sets, 30 at present.
+
+    "devour": { "mode": "random", "axeChance": 0.25, "axeDamage": 75 }
+
+An older file with "devourDamage" on its own still works.
+
+A marine who still counts as swallowed a second after no Onos has him any more is made a
+marine again where he is, in every mode.
+
+Door times for all maps. These go inside "times": { }
+
+    front         The front doors open.
+    siege         The siege doors open.
+    siege2        The second siege doors open. Maps without them are not affected.
+    suddenDeath   Sudden death starts.
+
+None is set by default: each map then keeps its own times. A time you set here goes before the
+map's own (its ns2_gamerules) on every map. The same time under the map's name in "maps" goes
+before both, see section 4:
+
+    "times": { "front": 4, "siege": 18, "suddenDeath": 25 },
+    "maps": { "sg_froyo": { "suddenDeath": 30 } }
+
+Here every map has its sudden death at 25:00, sg_froyo at 30:00.
+
+Times are minutes of the round as it is played, 4.5 is 4:30. Set only those you want to change,
+but remember that the others stay the map's: with only "suddenDeath": 15, a map whose siege doors
+open at 17:00 would have the wrong order. On such a map "times" is not used, and the server log
+says so. Setting front, siege and suddenDeath together avoids that.
+
+Bots. These go inside "bots": { }
+All but log, onosHealth, hiveDefenders and those that begin with alien, flank or lerk are for the marine side. They have no effect on human commanders or players.
+
+    arcs            4     1 to 6    ARCs the bot commander has ready for the siege.
+    frontSentries   3     0 to 3    Sentries at the marines' front position. 0: no battery either.
+    frontPortals    2     0 to 4    Infantry Portals at the front position.
+    frontLab        true  true,     A Prototype Lab at the front position, the last thing built
+                          false     there. With TEH once the base has the Jetpack, Exosuit and
+                                    Cannon labs. It sells all three without an upgrade.
+    fastLabs        true  true,     With TEH: the bot commander goes straight for an Armory and the
+                          false     Advanced Armory, and has the Jetpack and Exosuit labs ready at
+                                    labsReady. false: in TEH's own order, but the Jetpack lab is
+                                    there in time for the front doors, see jetpacksBefore.
+    labsReady       150   0 to 900  Seconds into the round at which those two labs are to be ready.
+                                    0: at once. Never later than jetpacksBefore allows.
+    jetpacksBefore  30    0 to 600  With TEH: the Jetpack lab is ready so many seconds before the
+                          or false  front doors open at the latest, with fastLabs true or false.
+                                    false: no such limit.
+    guardShare      0.5   0 to 1    Share of the marine bots, Exos included, that hold the front
+                                    position until the siege doors open. The others attack.
+                                    0: none, 1: all.
+    exosAfterFront  true  true,     Marine bots get into Exos only once the front position is built:
+                          false     Phase Gate, Armory, the portals and sentries set above, and
+                                    whatever else has been started there except a Prototype Lab. An
+                                    Exo cannot build. If that is not done 10 seconds before the
+                                    front doors open they get them all the same. Only with a bot
+                                    commander. false: as soon as there are any.
+    onosHealth      1     0.1 to 1  Health and armor of an Onos played by a bot, as a share of the
+                                    game's own. 1: unchanged, 0.7: 30 % less. An Onos played by a
+                                    person keeps its own. With TEH it is a share of TEH's values,
+                                    which are 50 % over the game's: 0.67 takes that away again.
+    hiveDefenders   0.34  0 to 1    Share of the alien fighters that defend a hive attacked below
+                                    half health once the siege doors are open: at the hive when
+                                    marines are there, else at the ARCs that reach it. The others
+                                    stay with the siege room and the marines' Command Station.
+                                    0: none. Gorge bots go and heal the hive in any case.
+                                    (Then all alien fighters go for the siege room, a third of them
+                                    and two at least, or for the Command Station. On the way they
+                                    fight only marines that are near.)
+    flankTunnel     true            Between the front doors and the siege doors: when the aliens get
+                                    nowhere at the marines' front, the bot commander contaminates a
+                                    quiet room behind it and puts a tunnel exit there, with a Crag
+                                    and a Shade beside it. It looks for a place 16 m or more from
+                                    power nodes, resource nodes and marine buildings it knows
+                                    of, so that the
+                                    infestation does not give it away.
+                                    Without one it takes the best there is. Half of the fighters then come from that
+                                    side. If it fails, another room is tried. It needs the biomass
+                                    for Contamination. false: never.
+    flankAfter      120   30 to 900 Seconds without progress at the front before that.
+                                    One and a half times that at most while buildings are
+                                    lost and put up again.
+    alienBuilders   0.5   0 to 1    Share of the alien bots that are Gorges from the start and help
+                                    to build. The others stay Skulks and save.
+    alienAttackLead 120   45 to 600 Seconds before the front doors open: the alien bots change for
+                                    the attack, but for one or two Gorges and a Lerk. At the latest
+                                    when half of the time until the doors open is over.
+    alienOpening  "saved"           What they change into.
+                          "saved"   An Onos, or a Fade or Lerk if that is all a bot can pay.
+                          "onos"    An Onos. What a bot lacks is given to it. Hard on marines with
+                                    the standard game's weapons.
+                          "off"     The game's own bots decide, from the start.
+                                    The three with alien count only without Siege2.0-TEH, which has
+                                    its own plan for this.
+    lerkBite        40    0 to 100  How often a Lerk bot's bite hits, in percent, on a server of the
+                                    lowest skill level. It rises with the skill of the players, by
+                                    21 at most. 40 is the game's own, TEH has 15 and
+                                    never goes under that. 0: not changed.
+    lerkSpikes      46    0 to 100  The same for its spikes, which rise by 11 at most and lose 1 for
+                                    every 4 m of distance. 46 is the game's own, TEH has 14.5.
+    lerkHeight      2.1   0 to 30   With TEH: metres over the floor a Lerk bot stays under in a
+                                    fight. It goes higher only for a goal that is up there. 2.1 is
+                                    the game's own, TEH has 24. 0: not changed.
+    lerkShotgun     16    0 to 30   With TEH: metres a Lerk bot keeps from the marine it fights while
+                                    a shotgun is near, still shooting. 0: TEH's own, which flies back
+                                    towards the hive.
+    log             0     0, 1, 2   The bot log, see section 5. 0: off. 2: most detail.
+
+
+4. SETTINGS PER MAP
+
+These go inside "maps": { }, under the map's exact name, for example "sg_froyo".
+
+Door times
+
+    front         The front doors open.
+    siege         The siege doors open.
+    siege2        The second siege doors open. Only on maps that have them.
+    suddenDeath   Sudden death starts.
+
+Times are minutes of the round as it is played. 4.5 is 4:30. Leave out a time to keep the
+one the map has now. Siege2.0-TEH opens front doors after 4:00 at the latest and moves the
+map's later times earlier by the same amount; your times are used as written, after that.
+The order must be front, siege, sudden death. If one time is wrong, none of that map's times
+are used.
+
+To set a time for all maps at once, use "times" in section 3. A time here goes before it.
+
+Starting resources
+
+    startingResources   { }    As in section 3, with any of its names, for this map only. They go
+                               before those in section 3.
+    playerIncome        { }    The same for what players earn.
+    supply              { }    The same for the supply of each team.
+
+View distance
+
+    relevancyDistance   40 to 100    As in section 3, for this map only: "sg_cave": { "relevancyDistance": 50 }
+
+ARC range
+
+    arcRangeOutsideSiege   8 to 26   As in section 3, for this map only. They go before what the map
+    arcRangeInsideSiege    8 to 26   sets itself and before those in section 3. 26 gives the full
+                                     range back.
+    arcRangeRooms   { "name": 13 }   Single rooms, by location name, with the range an ARC has
+                                     while it stands in one: 8 to 26, 26 is the full range.
+
+arcRangeRooms comes before the two others and works on a map without a siege room too. The names
+have to be whole, capital letters do not matter. Areas of the same name get the same range. With
+26 a room keeps the full range where arcRangeOutsideSiege shortens the rest. All names together
+can have 250 characters, with 7 more for each room. The server log says what is in use and names
+the rooms the map does not have.
+
+    "maps": { "sg_mymap": { "arcRangeInsideSiege": 22,
+                            "arcRangeRooms": { "Marine Hall": 13, "Siege Hall": 18 } } }
+
+    "maps": { "sg_froyo": { "startingResources": { "team": 200, "player": 30 } },
+              "sg_slopsiege007": { "startingResources": { "useMap": true } },
+              "sg_cave": { "playerIncome": { "enabled": true, "perTower": 0.2 } },
+              "sg_atcs": { "supply": { "marines": { "start": 300 } } } }
+
+Positions for the bots
+
+    marineFront   [ x, y, z ]           Where the marine bots build their front position.
+    phaseGates    [ [ x, y, z ],        Further places the marine bots build and hold, up to four.
+                    [ x, y, z ] ]       See "Extra Phase Gate positions" below.
+    alienFront    [ x, y, z ]           Where the alien bots build theirs. Best 40 m or more
+                                        from every hive.
+    arcSpot       [ x, y, z ]           Where the bot commander's ARCs set up. A fourth number
+               or [ x, y, z, radius ]   is the radius in metres, 3 to 25 (12 without it). The
+                                        ground there must be in firing range of a hive.
+    arcRoute      [ [ x, y, z ],        Points the ARCs drive through first, in this order.
+                    [ x, y, z ] ]       [ ] removes a route that SiegeX has built in.
+
+SiegeX has positions of its own for some maps (listed in section 8) and searches on all
+others. Set one only where the bots choose badly: in the file, or stand on the place and type
+!sxset map.marineFront here or !sxset map.alienFront here (section 5). A marine front position should be in a room
+with a power node, about 15 m or more from the front door, where marines can walk to it before
+the doors open. If it cannot be used, the bots search as before.
+
+Without an alienFront the alien commander works one out while the front doors are shut: open floor
+on the aliens' side, about 15 m from the front door on the shortest way to the marines. The bot log
+("bots": { "log": 1 }) names the place: "works out its own forward position: x y z". If you do not
+like it, set alienFront for that map, in the file or with !sxset map.alienFront here.
+
+Extra Phase Gate positions
+
+For maps too large for one marine front. On each of these places the marines' bot commander builds a
+Phase Gate, an Armory, a sentry battery and as many sentries as at the front (frontSentries). They
+come after the front position, one after the other as the bots get to them.
+
+    "maps": { "sg_mymap": { "phaseGates": [ [ 120, 2, -40 ], [ 60, 0, 90 ] ] } }
+
+Easier in the game: stand on the place and type !sxset map.phaseGates add (section 5). It counts at
+once, also in a running round.
+
+A place needs a power node in its room, a way for marines on foot, and 30 m to the marines' base, to
+the front position and to the other extra places. One that does not fit is left out and the bot log
+says why. If the only way there is a shut door, the bots wait until it opens.
+
+    Guards    All guards stay at the front (guardShare, section 3) unless the aliens' front is within
+              50 m of an extra place. Then they are shared out evenly, and what is left over goes to
+              the front. When an extra place without guards is attacked, up to two of the marine
+              bots that hold nothing and are within 100 m go there and stay until it has been quiet
+              for 15 seconds. When the siege doors open all of this ends.
+    Exos      With exosAfterFront the bots wait with their Exos until these places are built too,
+              at the latest until 10 s before the front doors open.
+    Supply    With TEH each place takes 45 supply. If it runs out, raise "supply" (section 3).
+    Gates     In this game a gate always leads to the next one, and the last back to the first. With
+              three or more, marines may have to go through two of them to get where they want.
+
+Nothing is built there with a human marine commander, and nothing is taken away when you remove a
+place from the list.
+
+Shield Generators
+
+    shieldGenerators  [ [ x, y, z ],    Where the marines' finished Shield Generators stand at the start
+                        [ x, y, z ] ]   of each round, up to six. [ ] means none on this map.
+
+Without it one is put beside the first Command Station. Each covers 12 m. When something stands on
+the place it goes a little aside. With "startingShieldGenerator": false (section 3) there are none
+on any map. sg_bumrush has two built in, as its three marine tech points are far apart.
+
+    "maps": { "sg_mymap": { "shieldGenerators": [ [ 10, 0, 20 ], [ 35, 0, 20 ] ] } }
+
+Siege rooms
+
+    siegeRooms    [ "name", "name" ]    The location names of this map's siege rooms, whole, capital
+                                        letters do not matter. Nothing else counts as one there.
+                                        [ ] means the map has none.
+    siegeRooms2   [ "name", "name" ]    The same for the rooms behind the second siege doors, on a
+                                        map that has such doors. ARCs, hiding and the bots go by
+                                        them like by the others, and once the second doors are open
+                                        the bots of both teams turn to these rooms. Do not list
+                                        them under siegeRooms too.
+
+    "maps": { "sg_mymap": { "siegeRooms": [ "Reactor", "Reactor Hall" ],
+                              "siegeRooms2": [ "Control" ] } }
+
+Without it a room is a siege room when "siege" is in its name and the aliens have no tech point
+in it. The bots go by this for where the ARCs set up and what ARCs can reach, marine bots do not
+see what is in there until the siege doors open, and arcRangeOutsideSiege does not shorten the
+range in there. With siegeRooms2 alone, the first siege rooms are still found that way. Each list
+can have 120 characters in all. sg_siege2k4 has both lists built in. The server log says at the start of the map which rooms
+count and names those the map does not have.
+
+Pickups
+
+    ninjaCloaks   A list of places for Ninja Cloaks.
+    jumpPacks     A list of places for jump packs.
+
+They work on every map, also on maps that have none, and come on top of the map's own. Only
+human marines can take them. Each place is [ x, y, z ], or with its own respawn time:
+
+    "maps": {
+      "sg_froyo": {
+        "ninjaCloaks": [ { "at": [ 10.5, -6.1, 20.0 ], "respawn": 90 } ],
+        "jumpPacks":   [ { "at": [ 12.0, -6.1, 20.0 ], "respawn": 30 },
+                         { "at": [ 14.0, -6.1, 20.0 ], "respawn": false } ]
+      }
+    }
+
+respawn is the number of seconds, 1 to 3600, from being taken until the next one lies there.
+60 without it. false: one a round. A new round puts all of them back. At most 50 of each kind
+on a map. A place without a floor below is left out. A map that brings its own jump pack code
+keeps it and jumpPacks is ignored there; the server log says so.
+
+On a map that already has pickups:
+
+* sg_geeksiege_v332 has 50 jump packs, sg_siege2k4 has 8. You can add up to 50 more of each kind
+  there, for example a Ninja Cloak on sg_siege2k4:
+
+    "maps": {
+      "sg_siege2k4": { "ninjaCloaks": [ { "at": [ 160.0, 8.13, 205.0 ], "respawn": 120 } ] }
+    }
+
+* Keep yours a metre or two away from the map's own. SiegeX does not check whether something
+  already lies there.
+* You can only add. The map's own pickups cannot be removed, moved or given another respawn
+  time here.
+
+The Ninja Cloak on sg_geeksiege_v332 comes from SiegeX.json, not from the map. The default file
+has it. If your SiegeX.json is older, add it under "maps". Take the entry out for no cloak:
+
+    "maps": {
+      "sg_geeksiege_v332": {
+        "ninjaCloaks": [ { "at": [ 161.97, 3.35, 190.31 ], "respawn": 60 } ]
+      }
+    }
+
+The other positions above are examples. Jump packs and Ninja Cloaks are the only items that can be
+placed this way.
+
+Placing in the game, with Shine
+
+An admin can do it without looking up any numbers. Stand on the spot and type in chat:
+
+    !sxspawn cloak                a Ninja Cloak, now: until it is taken or the round ends
+    !sxspawn cloak save           a Ninja Cloak that stays: back 60 seconds after it is taken
+    !sxspawn cloak 90 save        the same, back after 90 seconds
+    !sxspawn pack once save       a jump pack that stays, one a round
+    !sxspawn drone                a Drone Carrier for the marines, in front of you, for this round
+    !sxspawn remove               take away the nearest one of these, within 4 m
+    !sxspawn                      only tell me where I am
+
+The item lies there at once. With save it is also written into SiegeX.json for this map, so it is
+there in every round from then on. To try a spot first, spawn it without save, and when you like it
+stand there again and add save. SiegeX takes the floor below you, also when you fly over the spot as
+a spectator. remove also takes a saved one out of SiegeX.json. The map's own items stay.
+
+The Drone Carrier is a hovering ship with two drones. They fly at Lerks and Fades in the air within
+50 m and blow up beside them. Lost drones are replaced after 12 seconds. A marine beside the ship
+can press Use to fly a drone himself: Use arms it, Use again sets it off, Reload lets it go. One
+blast does up to 600 damage to every alien structure within 4 m, Hives too, so it can decide a
+round. The marine commander can move the ship. It cannot be bought or built, needs no supply and
+cannot be saved. At most 4 at a time.
+
+When it saves, everything else in SiegeX.json keeps its value, but spaces and line breaks may
+change. The file as it was before is in SiegeX.backup.json beside it. If SiegeX.json is not valid
+JSON, nothing is written. Who may use the command: see section 5.
+
+Finding the numbers by hand
+
+Stand on the spot in the game, open the console and type
+
+    locate
+
+It prints "Player is located at" and three numbers: x, y and z. Enter them in that order,
+with a point as the decimal sign:
+
+    "maps": {
+      "my_map": { "marineFront": [ 61.10, -1.52, -129.63 ] }
+    }
+
+A camera position from the map editor works too, up to 3.5 m above the floor.
+
+
+5. BOT LOG AND CONSOLE COMMANDS
+
+The bot log is off by default. With "log" at 1 or 2 the server writes one file per round,
+siegex_bots_<map>_<date>.txt, in siegex/logs/bots inside its config folder. The game does
+not let a mod write to the server's main logs folder. SiegeX does not delete old files.
+While the log is on, the marine bot commander's decisions also show in the server log.
+
+Send the round's file along when you report a problem with the bots.
+
+Commands in the server console:
+
+    sx_reload            Read SiegeX.json again. See below.
+    sx_set <name> <value>  Change a setting. The same as !sxset below.
+    sx_endcombat         End the running pre-combat. The same as !sxendcombat below.
+    sx_bots              Print what both teams' bots are doing. Needs the bot log on.
+    sx_botdebug 0|1|2    Change the log level until the map changes.
+    sx_bot <name>        Follow one bot. sx_bot alone stops it.
+
+sx_reload uses these at once: the pre-combat limits, afkSeconds, protectionSeconds,
+respawnSeconds, endBeforeFront, turning pre-combat off, announcer, gorgeGroup, arcRangeInsideSiege, arcRangeOutsideSiege, arcRangeRooms, phaseGates and everything in "commanderReturn", "devour" and "bots". A marine already swallowed keeps his mode. The rest waits for
+the next round: door times, bot positions, siegeRooms, siegeRooms2, pickups, turning pre-combat on, the arenas to
+skip, startingShieldGenerator, shieldGenerators, startingResources, playerIncome and supply. relevancyDistance waits for the
+next map change. The server log says what is in use now and what follows.
+If the file is not valid JSON the settings in use stay.
+
+With Shine Administration an admin can do the same while playing on the server:
+
+    !sxreload            in chat
+    sh_siegex_reload     in his own console
+
+    !sxset               in chat: show or change a setting, see below
+    sh_siegex_set        in his own console
+
+    !sxendcombat         in chat: end pre-combat for this round, everybody is told ten seconds
+                         before. !sxendcombat now: at once. No setting changes, and the
+                         next round has it again.
+    sh_siegex_endcombat  in his own console
+
+    !sxspawn             in chat: put an item where he stands, see section 4
+    sh_siegex_spawn      in his own console
+
+The answer comes back to him there. Shine decides who may use it. A group with "IsBlacklist"
+true, as super admins usually have, can use it already, unless the command is in its
+"Commands" list. Any other group needs "sh_siegex_reload", "sh_siegex_set", "sh_siegex_spawn" and
+"sh_siegex_endcombat" in that list, or only those it may use. The groups are in Shine's
+UserConfig.json. sh_siegex_set and sh_siegex_spawn write into
+the server's settings, so give them only to people you trust with those.
+
+Changing a setting while playing:
+
+    !sxset                        what there is
+    !sxset bots                   all settings of a group and their values
+    !sxset bots.arcs              one setting: its value and what is allowed
+    !sxset bots.arcs 5            change it
+    !sxset bots.arcs default      take it out of the file, SiegeX's default counts again
+    !sxset times.siege 18         a door time for all maps
+    !sxset map.siege 20           a door time for the map being played
+    !sxset map                    what the file has for this map
+    !sxset map.arcRangeRooms                       ARC ranges of single rooms on this map
+    !sxset map.arcRangeRooms Marine Hall 13        set one, 8 to 26 m
+    !sxset map.arcRangeRooms Marine Hall default   take it out again
+    !sxset map.arcRangeRooms here 13               the room you stand in
+    !sxset map.marineFront                         where the marine bots build their front
+    !sxset map.marineFront here                    set it where you stand, from the next round
+                                                   on. From the server console: x y z
+    !sxset map.marineFront default                 take yours out, SiegeX's own counts again
+    !sxset map.alienFront here                     the same for the alien bots' front. Best set
+                                                   before the front doors open: only then can it
+                                                   check that the place is on the aliens' side
+    !sxset map.arcSpot here                        where the bot commander's ARCs set up. here 6
+                                                   gives the radius too, 3 to 25 m
+    !sxset map.phaseGates                          extra marine positions on this map
+    !sxset map.phaseGates add                      one where you stand. From the server
+                                                   console: add x y z
+    !sxset map.phaseGates remove                   take out the nearest one, or remove 2
+    !sxset map.phaseGates default                  take out all of them
+    !sxset map.shieldGenerators add                the same with the starting Shield Generators
+    !sxset map.arcRoute add                        and with the points the ARCs drive through:
+                                                   one after the other, in driving order
+    !sxset map.siegeRooms                          the rooms that count as siege rooms
+    !sxset map.siegeRooms add                      the room you stand in. Or type its name behind
+    !sxset map.siegeRooms remove Hall              one that should not count
+    !sxset map.siegeRooms none                     none at all. default: SiegeX finds them again
+    !sxset map.siegeRooms2 add                     the rooms behind the second siege doors
+    !sxset preCombat.skip Hollow Foundry
+    !sxset preCombat.enabled false   ends a running pre-combat at once: everybody in it goes back to
+                                  his base and the portals close. On again: from the next round
+
+The names are those of sections 3 and 4. Capital letters do not matter here, and the group can be
+left out when only one group has the name. With Shine's chatbox names are suggested while you type,
+three at a time: !sxset arc offers bots.arcs. The up and down arrow keys take one. "map" works for the
+door times, relevancyDistance, arcRangeInsideSiege, arcRangeOutsideSiege, startingResources,
+playerIncome and supply, and for the places and rooms above. Those always mean the map being
+played, and a room the map does not have is refused. Pickups are placed with !sxspawn (section 4).
+A wrong value changes nothing. A right one is written into SiegeX.json and used as
+after sx_reload, so other changes made in the file by hand come into use with it. The answer says
+what counts now and what waits.
+
+For testing, with cheats on and a round running:
+
+    frontdoor, siegedoor, siegedoor2, suddendeath     Start that step now.
+
+Apart from the Shine commands, players can use these only with cheats or developer mode on.
+
+
+6. CHECKING THAT IT WORKED
+
+Look in the server log for lines that begin with
+
+    [siegex] SiegeX.json:
+
+    created in the server's config/siegex      First start. The default file is in use.
+    cannot be created                          Make the folder siegex by hand, see section 2.
+    reloaded. In use now: ...                  The answer to sx_reload.
+    set bots.arcs, devour.mode                 These general settings are in use.
+    sg_froyo: front 4:00, siege 18:00, ...     This map's times are in use.
+    sg_froyo: marineFront 1.0 2.0 3.0          This position was read. "no floor found" means
+                                               the numbers are probably wrong.
+    sg_froyo: jumpPacks placed 2               Your pickups are on the map.
+    ... "times" is ignored on this map         Your times for all maps do not fit this map's
+                                               own. The line says what is wrong.
+    is not valid JSON                          The whole file is ignored. Look for a missing or
+                                               extra comma or quote.
+    ... Ignored                                Only what the line names is ignored.
+    unknown name                               A spelling mistake, or in the wrong group.
+                                               Capital letters count: afkSeconds.
+
+After those, "[siegex] Front ..., siege ..., sudden death ... seconds" gives the times the
+map is played with.
+
+Lines you should not normally see. Please report them, with the error above them:
+
+    The door at ... opens after all            A door failed to open and a later try worked.
+    ... was put in its open place              It failed ten times and was forced open.
+    ... switched off for this round            A part of the bot code had an error. It is back
+                                               in the next round.
+
+To start over, delete or rename SiegeX.json. A new one is made at the next map change.
+
+
+7. WHAT CANNOT BE SET HERE
+
+Once sudden death starts nobody can place a new Hive or Command Station, and finished ones
+cannot be healed or repaired. Eggs and who wins the round follow Siege2.0-TEH's own rules,
+or the standard game's without it.
+
+The truce before the doors open, the distance between enemy command structures,
+repairs in sudden death, and how doors look. Editing files in the mod's folder does not help:
+the next Workshop update puts them back.
+
+
+8. VALUES BUILT INTO SIEGEX
+
+For looking up, and as a starting point for a change. SiegeX uses these by itself, so copy only
+the map and the line you want to change into "maps" in SiegeX.json. Whatever you copy stays as
+it is in your file, and later corrections in SiegeX no longer reach it.
+
+Maps that are not listed have no values of their own. SiegeX then goes by the map's door times
+and the bots look for their positions themselves.
+
+* sg_slopsiege007 brings its own plans for the bot commanders. SiegeX's stay out of the way
+  there, so positions have no effect on that map.
+* sg_supersiege9001 also has a separate place for the sentries built in. With a marineFront of
+  your own the sentries go near your position.
+
+    {
+      "maps": {
+        "sg_atcs": {
+          "marineFront": [60.4, 125.82, 54.45],
+          "alienFront": [65.5, 129.9, 16],
+          "arcSpot": [91, 129.4, 4.7, 5]
+        },
+        "sg_bumrush": {
+          "marineFront": [61, 0, -81.1],
+          "arcRangeInsideSiege": 22,
+          "shieldGenerators": [[-65.4, -3.26, -54], [-41.2, -3.26, -64.5]]
+        },
+        "sg_cave": {
+          "marineFront": [-99.25, -9.75, -143.55],
+          "alienFront": [-136.5, -10.17, -201.5]
+        },
+        "sg_descent": { "marineFront": [61.1, -1.52, -129.63] },
+        "sg_fort_siege_v2": {
+          "marineFront": [-101, -5.69, 41.4],
+          "alienFront": [-155, -5.69, 45.8],
+          "arcSpot": [-1, -5.69, -72, 14]
+        },
+        "sg_froyo": {
+          "suddenDeath": 20,
+          "marineFront": [-19.97, -6.1, -377.4]
+        },
+        "sg_geeksiege_v332": {
+          "marineFront": [176.5, 1.63, 76.8],
+          "alienFront": [110.45, 0, 94.375]
+        },
+        "sg_geothermal": {
+          "marineFront": [-58.13, -18.34, -115.81],
+          "arcSpot": [-128.3, 0.31, -31, 6],
+          "arcRoute": [[-140.8, 0.41, 13]]
+        },
+        "sg_isolation": {
+          "marineFront": [-41.97, 16.26, 189.8],
+          "alienFront": [-105, 16.26, 204]
+        },
+        "sg_siege2k4": {
+          "marineFront": [111.75, 6.5, 123.78],
+          "alienFront": [139.68, 0.81, 164.51],
+          "siegeRooms": ["Siege Room One"],
+          "siegeRooms2": ["Siege Room Two"]
+        },
+        "sg_siegeg4b2s": { "marineFront": [176.5, 1.63, 76.8] },
+        "sg_slopsiege007": { "marineFront": [14, 40, 52] },
+        "sg_sorrow_siege": { "marineFront": [69, -1.42, 16] },
+        "sg_supersiege9001": { "marineFront": [-67.4, -40.23, -41.2] },
+        "sg_tachihata": {
+          "marineFront": [-21.5, -0.81, -186],
+          "alienFront": [-12.72, -1.63, -238.89]
+        },
+        "sg_trimsiege": {
+          "marineFront": [-73.61, -6.56, 46.46],
+          "alienFront": [-30.03, -9.76, 33.87],
+          "arcSpot": [9.17, -1.96, -6.47, 4]
+        },
+        "sg_undermine": {
+          "marineFront": [-187.79, 5.28, -93.46],
+          "arcSpot": [-78.5, -7.72, -97, 6]
+        },
+        "sg_veil": { "marineFront": [-2, -2.36, -44] }
+      }
+    }
+
+
+9. FOR MAP MAKERS
+
+What SiegeX adds to the map editor and how to use it. Server operators can skip this section.
+
+Setting up: the entities are in editor_setup.xml in SiegeX's folder. In NS2Editor add SiegeX
+under File > Mod folders, take out other siege mods and reopen the level. In Spark Editor use
+SiegeX's mod configuration, with its output folder mounted above NS2. SiegeX brings the models
+and sounds. Your map needs none of its files, but the server has to run SiegeX: on Siege++
+these entities do not exist.
+
+  New in SiegeX
+    siegejumppackdrop            Jump pack to pick up
+    siegeninjacloakdrop          Ninja Cloak to pick up
+    ns2siege_water               Water to swim in, which can drain and fill
+    ns2siege_water_switch        Switch for that water
+    ns2siege_button              Button that sends a signal
+    ns2siege_weldable            Panel that sends a signal once welded
+    ns2siege_timer               Sends a signal after a delay, once or repeatedly
+    ns2siege_breakable           Vent grate, hatch, wall or your own model, to be broken
+    ns2siege_combat_teleport     Place of the entrance to the pre-combat arena
+    ns2siege_crouchspot          Low passage: bots duck in it, big ones go round
+    func_door                    Door with health that one team uses and the other breaks
+
+  Known from Siege++, with additions
+    ns2_gamerules                Second siege doors, early siege, pre-combat, view distance,
+                                 ARC range
+    ns2siege_funcdoor            Second siege door
+    ns2siege_funcmaid            Second siege, keeps infestation out
+
+
+Signals
+
+Buttons, panels, timers, breakables and doors send a signal. Water, timers, ns2siege_funcmaid
+and ns2_gamerules act on one. The two are linked when
+
+  * the message is the same: "Target message" or "Emit message" on the sender, "Listen
+    message", "Start message" and so on at the receiver
+  * the channel is the same (0 unless you change it)
+  * the receiver lies within the sender's "Emit radius" (1000 m unless you change it)
+
+Everything that matches reacts, so give things that should work separately their own message.
+Buttons, switches, panels and timers work only while a round is running.
+
+
+ns2_gamerules
+
+Times are in seconds from the start of the round. Set all of them yourself.
+
+    Front Door Opening Time            TEH opens the front doors after four minutes at the
+                                       latest and moves the later times forward with them.
+    Siege Door Opening Time
+    Second Siege Door Opening Time     0 is off. Never opens before the first siege doors.
+    Sudden Death Time
+    View distance (meters)             How far away players still see others, 40 to 100. A value
+                                       outside that is moved to the nearest of the two.
+                                       SiegeX.json goes before it (relevancyDistance). 0 keeps
+                                       the game's 40. More costs server performance.
+    ARC range in siege rooms           How far ARCs reach while they stand in a siege room, and
+    ARC range outside siege rooms      anywhere else, 8 to 26. 0 keeps the full 26. The map's
+                                       entry in SiegeX.json goes before them, and they go before
+                                       SiegeX.json's values for all maps.
+    Enable pre-combat                  Off: no arena on this map.
+    Pre-combat arena                   Random each round, or always the same one.
+    Open siege on message              This signal opens the first siege doors at once. Second
+    Early siege listen channel         siege and sudden death come earlier by as much.
+
+    Starting team resources            Used only on servers that set startingResources.useMap in
+    Starting player resources          SiegeX.json. 0 leaves it to the server.
+
+A server operator can change the times in SiegeX.json, see section 4.
+
+
+ns2siege_funcdoor - timed door
+
+Place it in its shut position. It stands open before the round, shuts at the start and opens
+at the time of its Door Type: front, siege, sudden death or second siege. Any number of doors
+can share a type. "Second siege door" needs a Second Siege Door Opening Time.
+"Emit message" is sent as the door starts to open, always on channel 0.
+
+
+ns2siege_funcmaid - keeps a doorway clean
+
+A box. Until the doors named under "Active until" open, it removes cysts, contamination, Gorge
+tunnels and Drifter eggs inside. "Blocks infestation" also keeps infestation out of it.
+"Kill on message" (maid_kill) kills every living thing in the box, players of both teams
+included, whether or not the doors are open. Power nodes are spared. With Siege2.0-TEH a Prowler
+gets the kill for a marine it reeled in within the last 5 seconds.
+
+
+func_door - breakable door
+
+The game's sliding door with health. Its own team opens it with the use key for a few seconds.
+The other team breaks it, and then it stays open until it is welded. It stands open until the
+front doors open, and is whole again each round.
+
+    Health                             At most 8191.
+    Armor (damage it takes)            Damage it takes before health is lost. Can be far higher.
+                                       Welding does not bring it back.
+    Scale health on team size          Health times the number of players in the other team.
+    Opens at sudden death              Opens then and stays open for the rest of the round.
+    Seconds before sudden death        Opens that much earlier.
+    Message when it opens              Chat line for the other team.
+    Message when it is broken          Chat line for its own team.
+    Weldable                           Off: once broken it stays open for the round.
+    Starts open                        Stays open until its team shuts it with the use key.
+    Team                               Who uses and welds it: marines or aliens.
+
+
+siegejumppackdrop and siegeninjacloakdrop - pickups
+
+Both are taken with the use key, by human players only, not by bots or in an Exo. The jump pack
+goes to a marine, a jetpack marine, who leaves the jetpack behind, or a new player in the ready
+room. The Ninja Cloak goes to marines and jetpack marines.
+
+    Respawn delay (seconds)            Jump pack only. 60 unless you change it.
+    Timed respawn                      Jump pack only. Off: does not come back after a while.
+    Refill on round reset              Jump pack only. Back at once when a round resets.
+
+The Ninja Cloak has no settings. It is back after 60 seconds and at every new round. Operators
+can add more of both without changing the map, see "Pickups" in section 4.
+
+
+ns2siege_water - water
+
+A box, sized like a location, with its origin at the bottom centre. Turn it around the upright
+axis only. As placed it is ordinary water. "Action" makes it move when its Listen message
+("water") arrives:
+
+    Drain                              Starts full, sinks to Target height. Once per round.
+    Fill                               Starts empty, rises to Target height. Once per round.
+    Drain then refill                  Sinks, waits "Seconds before refill", rises again. Can be
+                                       repeated.
+
+    Target height (m)                  Above the floor. 0 is empty for Drain, full for Fill.
+    Default movement time, Drain       Seconds a movement takes. Drain time and Fill time at 0
+    time, Fill time                    use the default.
+    Swim, rise and dive speed          Skulks swim 30% faster. Lerks have their own speeds.
+    Air supply, Drowning damage        Drowning damage 0 makes the water safe, with no air timer.
+                                       Onos, Fade and Vokex lose at least a tenth of their health
+                                       a second.
+    Damage structures                  Wears down marine structures, MACs, ARCs and empty Exos in
+                                       the water. Not power nodes.
+    Show water surface, Surface        Look of the water. Every splash and bubble effect can also
+    material, tint, Splash and         be a .cinematic of your own.
+    bubble colour
+    Sounds                             All can stay empty. Fill in a sound event, or a whole
+                                       "Sound bank (.fev)", to replace SiegeX's.
+
+Do not let two pools overlap.
+
+
+ns2siege_water_switch and ns2siege_button - switches
+
+The water switch belongs to moving water: same message and channel as the pool, which has to be
+within its radius. It shows busy until the water has finished. Use ns2siege_button for
+everything else. Turn the local -Z side of both towards the players.
+
+    Target message                     Empty: the button does nothing.
+    Activation team                    All, marines only or aliens only.
+    HUD label                          Shown beside the use key.
+    Once per round, Seconds to rearm   When it can be pressed again.
+    Ready model, Activated model       Your own models, if you like.
+
+The button makes no sound. For one, put a sound_effect in its radius that plays on the same
+message and channel.
+
+
+ns2siege_weldable - welding panel
+
+Marines weld it. When it is done it sends its Target message. Progress stays between welds.
+
+    Weld seconds                       180 unless you change it, all welding added together.
+    Target message                     Empty: the panel cannot be welded.
+    Once per round, Seconds to rearm   Off: it can be welded again after the wait.
+
+
+ns2siege_timer - delay
+
+    Start message, Stop message        What starts and what cancels it.
+    Start at round start               Runs by itself each round.
+    Restart while running              Off: a second start while it runs is ignored.
+    Initial delay (s)                  Time to the first signal.
+    Repeat interval (s)                0 sends once.
+    Total sends per start              Counts the first one. 0 is no limit.
+    Target message                     Empty: the timer does nothing.
+
+Do not let timers start each other in a circle.
+
+
+ns2siege_breakable - vents, hatches and walls
+
+Three models are included, in models/siegex/map_assets:
+
+    vent_grate.model                    2500 health, both teams can break it
+    hatch.model                        10000 health, aliens can break it
+    siege_wall.model                   30000 health, aliens can break it
+
+A model of your own has 2500 health and can be broken by both teams.
+
+    Effective HP, Breakable by         Replace the values above. HP 0 is the model's own.
+    Damage model 1 to 3                Shown below the health in percent beside them. The vent
+                                       and the hatch bring theirs.
+    Broken model                       What is left, without collision. Empty: it disappears.
+    Collision size, Collision centre   Only if the model's own box does not fit.
+    Emit message                       Sent when it breaks.
+
+It is whole again each round.
+
+
+ns2siege_combat_teleport - entrance to the pre-combat arena
+
+SiegeX finds a place near each team's start by itself. To choose it yourself, place one per team
+on clear floor and set "Entrance team".
+
+
+ns2siege_crouchspot - low passage for bots
+
+A box over a passage that is too low to stand in, such as a door stuck half open. Marine, Fade
+and Vokex bots duck while they go through. Exo and Onos bots do not fit and take another way; if
+there is none they stop before it. Players are not affected.
+
+Size it like a location: origin at the bottom centre, rotate around Y only. Fill the doorway from
+wall to wall, but only as deep as the low part, about 2 m. The passage needs pathing floor.
+A crouching marine is 0.95 m high, a crouching Fade or Vokex 1.05 m.
+"Exo and Onos bots avoid it" can be switched off where they fit.
+
+
+Examples
+
+A switch that drains a pool for a while:
+  1. ns2siege_water: Action "Drain then refill", Listen message pool_a
+  2. ns2siege_water_switch beside it: Emit message pool_a
+
+Welding a panel opens the siege doors five seconds later:
+  1. ns2siege_weldable: Target message start_siege_timer
+  2. ns2siege_timer: Start message start_siege_timer, Initial delay 5, Target message open_siege
+  3. ns2_gamerules: Open siege on message open_siege
+
+
+
+10. FOR MOD AUTHORS: THE DRONE CARRIER IN THE ROBOTICS FACTORY
+
+SiegeX brings the Drone Carrier complete, and an admin can put one down (section 4). It is not in the
+Robotics Factory, and there is no setting for that. This section is for a mod that wants to build it
+in, such as Siege2.0-TEH.
+
+Already running in SiegeX: the ship, its drones, flying one, the minimap, and the tech ids
+kTechId.DroneCarrierTech (the research) and kTechId.DroneCarrier with their tech data.
+
+What is missing for the factory is written, but nothing loads it. The files are in
+lua/siegex/carrier/. How to integrate it:
+
+    FactoryTree.lua     "post" file hook on lua/MarineTeam.lua. Adds the research and the carrier to
+                        the marine tech tree.
+    Factory.lua         "post" file hook on lua/RoboticsFactory.lua. Research on button 6, carrier on
+                        button 7, where those are free, and the limit of carriers a team may have.
+    Bot.lua             optional, for bot commanders: load it on the server at the end of your shared
+                        Lua. It researches and builds a carrier once the front doors are open and
+                        moves carriers to the marines, also those an admin has put down.
+
+Register the hooks the same on server, client and prediction. For your own buttons or tech tree use
+the two tech ids and take these files as an example.
+
+Good to know:
+
+* Costs, times, health, supply, the number of carriers and everything about the drones are in the
+  global table SiegeXCarrier, lua/siegex/carrier/Settings.lua. Costs, times, health and supply are
+  read when the game builds its tech data, so change those early, for example in a FileHook on
+  lua/Globals.lua that first does Script.Load("lua/siegex/carrier/Settings.lua").
+* The build menu shows the MAC's picture. ui/siegex_carrier_button.dds, 80 x 80, is one of its own
+  for your ui/buildmenu.dds. lua/siegex/carrier/Buttons.lua holds the borrowed one.
+* It has not been played in a match with Siege2.0-TEH.
+
+
+11. FOR MOD AUTHORS: THE DRAGON LERK
+
+SiegeX includes the files of the dragon Lerk from SiegeX++, but does not use them. Nothing loads
+them, there is no setting for it, and the Lerk in the game is unchanged. This section is for a mod
+that wants to build it in, such as Siege2.0-TEH.
+
+What it is:
+
+* The Lerk's model and hitbox are 1.5 times the size, with a tail that is only drawn. What it moves
+  with, and so where it fits through, stays the same.
+* Holding Reload breathes fire: 20 m far, 7 damage and 6 energy every 0.2 seconds, and what it
+  hits burns on. It does no harm while the front and siege doors are both shut. Bots use it too.
+* Kills with it have their own picture and the name Dragon Breath.
+
+The files:
+
+    lua/siegex/dragon/                  the code
+    models/siege/lerk_tail_*.model      the tail, six models
+    ui/siegex_lerk_breath.dds           the kill picture, 128 x 64
+
+How to integrate it: register these as "post" file hooks in your mod, the same on server, client and
+prediction. The files on the right are in lua/siegex/dragon/.
+
+    lua/Lerk.lua                        Lerk.lua            size, tail, the fire you see
+    lua/Weapons/Alien/Ability.lua       DragonBreath.lua    the breath on Reload, its damage
+    lua/Shared.lua                      Shared.lua          burning targets, bots
+    lua/FireMixin.lua                   BreathFire.lua      credits burn damage to the breath
+    lua/Globals.lua                     BreathIcon.lua      the kill picture's number
+    lua/TeamDeathMessageMixin.lua       BreathMessage.lua   uses it for kills
+    lua/GUIDeathMessages.lua            BreathFeed.lua      shows it in the kill feed
+    lua/GUIDeathScreen2.lua             BreathScreen.lua    shows it on the death screen
+    lua/BalanceHealth.lua               Balance.lua         optional: 270 health, 70 armor, 90 armor
+                                                            fully upgraded
+
+Good to know:
+
+* Hooked like this, every Lerk becomes a dragon Lerk. For only some of them, add your own check in
+  Ability:OnReload (DragonBreath.lua), SiegeXDragonScaleMixin and the tail (DragonLerk.lua), and
+  UseBreath (Bot.lua).
+* It takes the Reload key for every Lerk. If your mod uses Reload on the Lerk, change
+  Ability:OnReload in DragonBreath.lua.
+* All numbers except health and armor are in the global table SiegeXDragon, Settings.lua.
+* It uses SiegeX's own functions, so SiegeX has to be running.
+* It has not been played in a match with Siege2.0-TEH.
+
+
+12. FOR MOD AUTHORS: YOUR OWN DOOR AND SUDDEN DEATH ANNOUNCEMENTS
+
+A mod can bring its own lines for the doors and for sudden death. They are heard on servers where
+SiegeX.json has "announcer": "custom", or after !sxset announcer custom.
+
+1. Put the sounds in a sound bank of your mod: the .fev, its .fsb and the .soundinfo. The events
+   should be 2D and play once.
+
+2. In your mod's file hooks:
+
+    ModLoader.SetupFileHook("lua/sg_NetworkMessages.lua", "lua/MyMod/DoorVoices.lua", "post")
+
+3. lua/MyMod/DoorVoices.lua:
+
+    SiegeXSetAnnouncer({
+        front = "sound/mymod.fev/doors/front",
+        siege = "sound/mymod.fev/doors/siege",
+        sudden = "sound/mymod.fev/doors/sudden",
+    })
+
+The lines, all optional:
+
+    front, siege, siege2, sudden        The doors open, sudden death begins. Left out: voice2's line.
+    frontSoon, siegeSoon, siege2Soon,   The warnings 60, 30 and 10 seconds before. The same sound
+    suddenSoon                          each time. Left out: text only.
+
+* siege2 and siege2Soon are for the second siege door. Left out, they are the same as siege and
+  siegeSoon.
+* false instead of a sound makes that line silent.
+* A sound whose bank is missing is ignored, with a line in the log.
+* Call it once: a second call replaces the first, so with two such mods the last one counts.
+* The hook has to run on server and client, so do not put it inside "if Server".
+* The text on the screen and in the chat stays SiegeX's.
+
+
+Credits are in CREDITS.txt.

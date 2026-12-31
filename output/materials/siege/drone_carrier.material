@@ -1,0 +1,6 @@
+shader = "shaders/Model_emissive.surface_shader"
+albedoMap = "materials/siege/drone_carrier.dds"
+normalMap = "materials/siege/drone_carrier_normal.dds"
+specularMap = "materials/siege/drone_carrier_spec.dds"
+emissiveMap = "materials/siege/drone_carrier_emissive.dds"
+surface = "metal"

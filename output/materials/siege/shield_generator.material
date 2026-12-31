@@ -1,0 +1,6 @@
+shader = "materials/siege/shield_generator.surface_shader"
+albedoMap = "materials/siege/shield_generator.dds"
+normalMap = "materials/siege/shield_generator_normal.dds"
+specularMap = "materials/siege/shield_generator_spec.dds"
+emissiveMap = "materials/siege/shield_generator_emissive.dds"
+surface = "metal"

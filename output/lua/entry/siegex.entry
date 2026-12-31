@@ -1,0 +1,4 @@
+modEntry = {
+    Shared = "lua/sg_Shared.lua",
+    Priority = 25
+}

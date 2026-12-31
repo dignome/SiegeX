@@ -1,0 +1,10 @@
+name        = "SiegeX"
+source_dir  = "source"
+output_dir  = "output"
+description = "[noparse]Build 347+ siege mode, for standard NS2 or together with Siege2.0-TEH.
+
+Derived from [CN] Siege++++ by T1Mba and ns2siege+ by ZycaR, with thanks to Nin (SiegePlusPlus) and to Kyle Abent and JimWest (breakable door). Full credits and licence notices in CREDITS.txt.[/noparse]"
+image       = "preview.jpg"
+tag_modtype = "Gameplay Tweak"
+tag_support = "Must be run on Server"
+publish_id = 3861831829

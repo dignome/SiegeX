@@ -1,0 +1,9 @@
+Relative to ../../siegexplusplus/output from this directory. Reference only.
+lua/sg_dc_Bot.lua
+lua/sg_dc_Buttons.lua
+lua/sg_dc_DroneCarrier.lua
+lua/sg_dc_Effects.lua
+lua/sg_dc_MarineTeam.lua
+lua/sg_dc_Pilot.lua
+lua/sg_dc_RoboticsFactory.lua
+lua/sg_dc_TechIds.lua

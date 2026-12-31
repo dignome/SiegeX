@@ -1,0 +1,5 @@
+shader = "shaders/Model.surface_shader"
+albedoMap = "materials/biodome/biodome_floor_panel_01b.dds"
+normalMap = "materials/biodome/biodome_floor_panel_01b_normal.dds"
+specularMap = "materials/biodome/biodome_floor_panel_01b_spec.dds"
+surface = "metal"

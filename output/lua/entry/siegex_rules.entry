@@ -1,0 +1,6 @@
+-- Run post hooks after TEH replaces ResetGame, OnUpdate and Marine input.
+-- Legacy map hooks at -5 can then wrap the completed rules.
+modEntry = {
+    FileHooks = "lua/sg_Filehook.lua",
+    Priority = -4
+}

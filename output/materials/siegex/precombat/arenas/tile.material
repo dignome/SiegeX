@@ -1,0 +1,5 @@
+shader = "shaders/Model.surface_shader"
+albedoMap = "materials/refinery/refinery_floor_08.dds"
+normalMap = "materials/refinery/refinery_floor_08_normal.dds"
+specularMap = "materials/dev/black.dds"
+surface = "metal"

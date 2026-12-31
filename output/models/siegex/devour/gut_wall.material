@@ -1,0 +1,7 @@
+shader = "models/siegex/devour/gut_wall.surface_shader"
+albedoMap = "models/siegex/devour/gut_color.dds"
+normalMap = "models/siegex/devour/gut_normal.dds"
+specularMap = "models/siegex/devour/gut_spec.dds"
+maskMap = "models/siegex/devour/gut_mask.dds"
+dripMap = "materials/effects/mesh_effects/waterfall_tile_01_normal.dds"
+surface = "organic"

@@ -1,0 +1,6 @@
+shader = "shaders/Model_emissive.surface_shader"
+albedoMap = "materials/refinery/refinery_floor_01.dds"
+normalMap = "materials/refinery/refinery_floor_01_normal.dds"
+specularMap = "materials/dev/black.dds"
+emissiveMap = "materials/refinery/refinery_floor_01_illum.dds"
+surface = "metal"

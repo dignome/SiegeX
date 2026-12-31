@@ -1,0 +1,2 @@
+shader = "shaders/Emissive.surface_shader"
+emissiveMap = "materials/siege/drone_light_red.dds"

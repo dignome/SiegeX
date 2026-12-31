@@ -1,0 +1,5 @@
+shader = "shaders/Model.surface_shader"
+albedoMap = "materials/siegex/map_assets/circuit01_fit/circuit01_fit.dds"
+normalMap = "materials/siegex/map_assets/circuit01_fit/circuit01_fit_normal.dds"
+specularMap = "materials/siegex/map_assets/circuit01_fit/circuit01_fit_spec.dds"
+surface = "metal"

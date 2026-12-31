@@ -1,0 +1,5 @@
+shader = "shaders/Model.surface_shader"
+albedoMap = "materials/siege/siege_bone.dds"
+normalMap = "materials/siege/siege_bone_normal.dds"
+specularMap = "materials/siege/siege_bone_spec.dds"
+surface = "metal"

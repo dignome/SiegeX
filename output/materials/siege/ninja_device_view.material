@@ -1,0 +1,5 @@
+shader = "materials/siege/ninja_device_view.surface_shader"
+albedoMap = "materials/siege/ninja_device.dds"
+normalMap = "materials/siege/ninja_device_normal.dds"
+specularMap = "materials/siege/ninja_device_spec.dds"
+emissiveMap = "materials/siege/ninja_device_emissive.dds"

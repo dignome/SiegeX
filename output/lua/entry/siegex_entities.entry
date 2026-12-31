@@ -1,0 +1,5 @@
+modEntry = {
+    FileHooks = "lua/siegex/MapHooks.lua",
+    Shared = "lua/siegex/MapEntities.lua",
+    Priority = -7
+}

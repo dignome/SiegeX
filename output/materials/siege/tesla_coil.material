@@ -1,0 +1,6 @@
+shader = "shaders/Model_emissive.surface_shader"
+albedoMap = "materials/siege/tesla_coil.dds"
+normalMap = "materials/siege/tesla_coil_normal.dds"
+specularMap = "materials/siege/tesla_coil_spec.dds"
+surface = "metal"
+emissiveMap = "materials/siege/tesla_coil_emissive.dds"

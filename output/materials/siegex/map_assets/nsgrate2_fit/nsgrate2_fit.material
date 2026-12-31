@@ -1,0 +1,6 @@
+shader = "shaders/Model_alpha.surface_shader"
+albedoMap = "materials/siegex/map_assets/nsgrate2_fit/nsgrate2_fit.dds"
+normalMap = "materials/siegex/map_assets/nsgrate2_fit/nsgrate2_fit_normal.dds"
+specularMap = "materials/siegex/map_assets/nsgrate2_fit/nsgrate2_fit_spec.dds"
+surface = "metal"
+opacityMap = "materials/siegex/map_assets/nsgrate2_fit/nsgrate2_fit_alpha.dds"

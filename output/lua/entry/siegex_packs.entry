@@ -1,0 +1,5 @@
+-- Inspect existing map hooks after registration, before game scripts load.
+modEntry = {
+    FileHooks = "lua/siegex/Packs.lua",
+    Priority = -6
+}

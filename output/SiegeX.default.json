@@ -1,0 +1,32 @@
+{
+  "help": "Nothing under example is used. Copy what you want to change out of it, to the top level of this file. What you leave out keeps SiegeX's default. Read at every map change, or with sx_reload in the server console. All settings are explained in MANUAL.txt in the SiegeX mod folder.",
+  "example": {
+    "preCombat": { "enabled": true, "share": 0.33, "minPlayers": 2, "maxPlayers": 10, "afkSeconds": 30, "protectionSeconds": 8, "respawnSeconds": 3, "endBeforeFront": 30, "skip": [ "Hollow" ] },
+    "times": { "front": 4, "siege": 18, "siege2": 20, "suddenDeath": 25 },
+    "startingShieldGenerator": true,
+    "gorgeGroup": false,
+    "announcer": "voice2",
+    "relevancyDistance": 40,
+    "startingResources": { "useMap": false, "team": 600, "player": 100, "freeUntilFront": false },
+    "playerIncome": { "enabled": false, "perTower": 0.125 },
+    "supply": { "marines": { "start": 260, "perBase": 40 }, "aliens": { "start": 200, "perBase": 40 } },
+    "commanderReturn": { "enabled": true, "seconds": 30 },
+    "devour": { "mode": "normal", "axeChance": 0.5, "axeDamage": 75 },
+    "bots": { "arcs": 4, "frontSentries": 3, "frontPortals": 2, "frontLab": true, "fastLabs": true, "labsReady": 150, "jetpacksBefore": 30, "guardShare": 0.5, "exosAfterFront": true, "alienOpening": "saved", "onosHealth": 1, "hiveDefenders": 0.34, "alienBuilders": 0.5, "alienAttackLead": 120, "flankTunnel": true, "flankAfter": 120, "lerkBite": 40, "lerkSpikes": 46, "lerkHeight": 2.1, "lerkShotgun": 16, "log": 0 },
+    "maps": {
+      "sg_froyo": { "front": 4, "siege": 18, "suddenDeath": 20 },
+      "sg_siege2k4": { "siege": 12, "siege2": 21, "suddenDeath": 20, "arcRangeOutsideSiege": 13 },
+      "my_map": { "relevancyDistance": 50, "startingResources": { "team": 300, "player": 50 }, "marineFront": [ 10, 0, 20 ], "phaseGates": [ [ 80, 0, 20 ], [ 10, 0, 90 ] ], "alienFront": [ 30, 0, 40 ], "arcSpot": [ 50, 0, 60, 12 ], "arcRoute": [ [ 40, 0, 50 ], [ 45, 0, 55 ] ], "shieldGenerators": [ [ 12, 0, 60 ], [ 30, 0, 60 ] ],
+                  "siegeRooms": [ "Siege Room", "Siege Hall" ], "siegeRooms2": [ "Second Siege Room" ], "arcRangeRooms": { "Siege Hall": 18, "Marine Hall": 13 },
+                  "ninjaCloaks": [ { "at": [ 5, 0, 5 ], "respawn": 60 } ], "jumpPacks": [ { "at": [ 8, 0, 5 ], "respawn": 30 }, { "at": [ 9, 0, 5 ], "respawn": false } ] }
+    }
+  },
+  "maps": {
+    "sg_geeksiege_v332": {
+      "ninjaCloaks": [ { "at": [ 161.97, 3.35, 190.31 ], "respawn": 60 } ]
+    },
+    "sg_descent": { "phaseGates": [ [ 154.57, -0.48, -29.39 ] ] },
+    "sg_supersiege9001": { "phaseGates": [ [ -29.82, -36.78, -31.73 ] ] },
+    "sg_undermine": { "phaseGates": [ [ -221.1, 13.41, -32.6 ] ] }
+  }
+}

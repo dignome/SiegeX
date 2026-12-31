@@ -1,0 +1,34 @@
+<shader>
+    <inputs>
+        <input name="normalMap" type="texture" address="wrap"/>
+        <input name="speed1" type="float">0.022</input>
+        <input name="speed2" type="float">0.046</input>
+        <input name="scale1" type="float">0.009</input>
+        <input name="scale2" type="float">0.015</input>
+        <input name="transmissionColor" type="float3">(0.54,0.84,0.86)</input>
+    </inputs>
+    <params>
+        <param name="twoSided">true</param>
+        <param name="vsTangent">true</param>
+        <param name="vsBinormal">true</param>
+        <param name="vsNormal">true</param>
+    </params>
+    <code><![CDATA[
+    void MaterialShader(in Material_Input input, inout Material material)
+    {
+        // Both views sample the same moving surface at the waterline.
+        float2 uvA = 2.0 * input.texCoord + float2(speed1 * time, 0.0);
+        float2 uvB = input.texCoord + float2(0.0, speed2 * time);
+        float2 a = tex2D(normalMap, uvA).rg * 2.0 - 1.0;
+        float2 b = tex2D(normalMap, uvB).rg * 2.0 - 1.0;
+        float2 slope = a * scale1 + b * scale2;
+        material.ssDistortion = slope.x * input.vsTangent.xy + slope.y * input.vsBinormal.xy;
+        // Two drifting scales of suspended sediment break up the olive/brown tint.
+        float2 drift = input.texCoord * 0.39 + float2(0.003, -0.006) * time;
+        float2 slow = tex2D(normalMap, drift + 0.026 * b).rg - 0.5;
+        float sediment = saturate(0.5 + 2.1 * slow.x + 1.3 * slow.y + 0.32 * a.x);
+        material.transmissionColor = saturate(transmissionColor + (sediment - 0.5) * float3(0.10,0.15,0.17));
+        material.emissive = float3(0.026,0.023,0.009) * (1.0 - sediment);
+    }
+    ]]></code>
+</shader>

@@ -1,0 +1,7 @@
+shader = "shaders/Model_emissive.surface_shader"
+albedoMap = "materials/dev/black.dds"
+normalMap = "materials/dev/dev_normal.dds"
+specularMap = "materials/dev/black.dds"
+emissiveMap = "materials/siegex/precombat/arenas/sky.dds"
+emissiveMod = 1.3
+surface = "glass"

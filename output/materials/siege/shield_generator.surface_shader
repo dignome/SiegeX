@@ -1,0 +1,26 @@
+<shader>
+	<!-- SiegeX: the Shield Generator's body. The glow picture's alpha says when a pulse passes: it runs out over the
+	     emitter, round the drum and up the pylons to the core. -->
+	<inputs>
+		<input name="albedoMap" type="texture" address="wrap" srgb="true"/>
+		<input name="normalMap" type="texture" address="wrap"/>
+		<input name="specularMap" type="texture" address="wrap"/>
+		<input name="emissiveMap" type="texture" address="wrap" srgb="true"/>
+	</inputs>
+	<code>
+	<![CDATA[
+		void MaterialShader(in Material_Input input, inout Material material)
+		{
+			float4 spec = tex2D(specularMap, input.texCoord);
+			float4 glow = tex2D(emissiveMap, input.texCoord);
+			float beat = 0.5 + 0.5 * sin(6.28318 * (glow.a * 4 - time * 0.45));
+			float pulse = 0.62 + 0.75 * beat * beat * beat;
+			material.albedo = tex2D(albedoMap, input.texCoord).rgb;
+			material.tsNormal = normalize(tex2D(normalMap, input.texCoord).rgb * 2 - 1);
+			material.specular = spec.rgb;
+			material.gloss = spec.a;
+			material.emissive = glow.rgb * pulse;
+		}
+	]]>
+	</code>
+</shader>

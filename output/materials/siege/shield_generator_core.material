@@ -1,0 +1,3 @@
+shader = "materials/siege/shield_generator_core.surface_shader"
+noiseMap = "materials/siege/shield_generator_core.dds"
+surface = "metal"

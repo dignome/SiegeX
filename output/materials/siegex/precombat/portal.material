@@ -1,0 +1,6 @@
+shader = "shaders/Model_emissive.surface_shader"
+albedoMap = "materials/siegex/precombat/portal.dds"
+normalMap = "materials/dev/dev_normal.dds"
+specularMap = "materials/siegex/precombat/alloy.dds"
+emissiveMap = "materials/siegex/precombat/energy.dds"
+surface = "metal"

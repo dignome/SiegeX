@@ -1,0 +1,6 @@
+shader = "models/marine/marine.surface_shader"
+albedoMap = "materials/siege/jump_pack.dds"
+normalMap = "models/marine/jetpack/jetpack_normal.dds"
+emissiveMap = "materials/siege/jump_pack_illum.dds"
+specularMap = "models/marine/jetpack/jetpack_spec.dds"
+surface = "metal"

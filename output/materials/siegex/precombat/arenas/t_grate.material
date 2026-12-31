@@ -1,0 +1,5 @@
+shader = "shaders/Model.surface_shader"
+albedoMap = "materials/tanith/tanith_floor_07.dds"
+normalMap = "materials/refinery/refinery_floor_07_normal.dds"
+specularMap = "materials/tanith/tanith_floor_07_spec.dds"
+surface = "thin_metal"

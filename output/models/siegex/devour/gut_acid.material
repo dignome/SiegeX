@@ -1,0 +1,3 @@
+shader = "models/siegex/devour/gut_acid.surface_shader"
+dripMap = "materials/effects/mesh_effects/waterfall_tile_01_normal.dds"
+surface = "organic"

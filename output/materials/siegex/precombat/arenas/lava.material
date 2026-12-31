@@ -1,0 +1,10 @@
+shader = "materials/refinery/refinery_lava.surface_shader"
+LavaTexture = "materials/effects/mesh_effects/waterfall_tile_03.dds"
+NoiseTexture = "materials/effects/mesh_effects/fire_tile_01.dds"
+SurfaceTint = [0.1,0.02,0]
+SurfaceTintDark = [0,0,0]
+GlowIntensity = 48
+ScrollSpeedMultiplier = .5
+WaveIntensity = 0
+surface = "organic"
+decals = 0.5
