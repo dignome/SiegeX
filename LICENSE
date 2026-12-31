@@ -1,3 +1,18 @@
+SiegeX contains modified code of Natural Selection 2 by Unknown Worlds
+Entertainment, and code and assets by other authors.
+
+The MIT License below covers only SiegeX's own work. It does not cover:
+
+* Natural Selection 2 code and assets, modified or not. They stay under the
+  terms of Unknown Worlds Entertainment, http://www.unknownworlds.com
+* Code from ns2siege+, Copyright (c) 2012 LoDC, under its own MIT License. Its
+  notice is in output/CREDITS.txt.
+* Six texture files from Natural Selection 1, under the GNU General Public
+  License, version 3. See output/CREDITS.txt and output/GPL-3.0.txt.
+* Work by the other authors named in output/CREDITS.txt, under their own terms.
+
+===============================================================================
+
 MIT License
 
 Copyright (c) 2026 thedude
