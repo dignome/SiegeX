@@ -117,6 +117,14 @@ kDevourPunchDamage=30 gun:OnTag("attack_left_end") assert(hits==100)""")
 run(False, "false", 'gun:OnTag("attack_left_end") assert(hits==30) kDevourPunchDamage=42 gun:OnTag("attack_left_end") assert(hits==72)')
 run(False, "true", """gun:OnTag("attack_left_end") assert(hits==50 and kDevourPunchDamage==30) gun.sxNormal=true gun:OnTag("attack_left_end") assert(hits==80)
 gun.sxNormal=false gun.DoDamage=function()error("x")end assert(not pcall(gun.OnTag,gun,"attack_left_end") and kDevourPunchDamage==30)""")
+run(False, "true", """-- What a blow costs the marine himself: the setting with the axe, TEH's 5 without it or with no setting. Other damage is untouched.
+gun.isa=function(_,c)return c=="DevouredViewModel"end local lost={} player.DeductHealth=function(_,d,_,by,only)lost[#lost+1]=d assert(only or by~=gun)end
+local function blow() gun:OnTag("attack_left_end") return table.remove(lost) end
+kSiegeConfig.devourSelfDamage=20 assert(blow()==20) kSiegeConfig.devourSelfDamage=7 assert(blow()==7)
+kSiegeConfig.devourSelfDamage=0 assert(blow()==nil) kSiegeConfig.devourSelfDamage=nil assert(blow()==5)
+kSiegeConfig.devourSelfDamage=20 gun.sxNormal=true assert(blow()==5)
+gun.sxNormal=false player:DeductHealth(3,onos,{isa=function()return false end}) assert(table.remove(lost)==3)
+player:DeductHealth(4) assert(table.remove(lost)==4)""")
 run(False, "true", """kDeathMessageIcon={Devour="devour",Axe="axe"} local hp=60 player.GetHealth=function()return hp end
 assert(gun:GetDeathIconIndex()=="axe") hp=0 assert(gun:GetDeathIconIndex()=="devour") parent=nil assert(gun:GetDeathIconIndex()=="axe")""")
 run(False, "false", 'kDeathMessageIcon={Devour="devour",Axe="axe"} assert(gun:GetDeathIconIndex()=="devour")')

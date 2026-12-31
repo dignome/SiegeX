@@ -232,6 +232,7 @@ local sections={
         mode={"devourAxe",devourMode},
         axeChance={"devourAxeChance",number(0,1)},
         axeDamage={"devourDamage",number(1,1000)},
+        axeSelfDamage={"devourSelfDamage",number(0,1000)},
     },
     bots={
         arcs={"botArcSiegeCount",number(1,6,true)},
@@ -269,7 +270,7 @@ local single={
 }
 -- What a reload may change in a running round. The rest waits for the next one: an arena opens only at its start, the
 -- bots have built their front, and a door time moved now could open the doors at once.
-local live={botMarineExtraGates=true,shieldGeneratorRange=true,shieldRangeMaps=true,jumpPackSpeed=true,jumpPackLift=true,jumpPackCount=true,jumpPackRecharge=true,jumpPackMaps=true,ninjaDuration=true,ninjaRecharge=true,ninjaTouchRange=true,ninjaLimitWeapons=true,ninjaMaps=true,announcer=true,arcRangeOutsideSiege=true,arcRangeMaps=true,arcRangeInsideSiege=true,arcRangeInsideMaps=true,arcRangeRooms=true,numbersGiven=true,gorgeGroup=true,commanderReturn=true,commanderReturnSeconds=true,preCombatShare=true,preCombatMin=true,preCombatMax=true,preCombatAFK=true,preCombatProtection=true,preCombatRespawn=true,preCombatEndBefore=true,devourDamage=true,devourAxe=true,devourAxeChance=true,
+local live={botMarineExtraGates=true,shieldGeneratorRange=true,shieldRangeMaps=true,jumpPackSpeed=true,jumpPackLift=true,jumpPackCount=true,jumpPackRecharge=true,jumpPackMaps=true,ninjaDuration=true,ninjaRecharge=true,ninjaTouchRange=true,ninjaLimitWeapons=true,ninjaMaps=true,announcer=true,arcRangeOutsideSiege=true,arcRangeMaps=true,arcRangeInsideSiege=true,arcRangeInsideMaps=true,arcRangeRooms=true,numbersGiven=true,gorgeGroup=true,commanderReturn=true,commanderReturnSeconds=true,preCombatShare=true,preCombatMin=true,preCombatMax=true,preCombatAFK=true,preCombatProtection=true,preCombatRespawn=true,preCombatEndBefore=true,devourDamage=true,devourSelfDamage=true,devourAxe=true,devourAxeChance=true,
     botArcSiegeCount=true,botMarineFrontSentries=true,botMarineFrontPortals=true,botMarineFrontLab=true,botMarineFastLabs=true,botMarineLabsReady=true,botMarineJetpacksBefore=true,botMarineGuardShare=true,botMarineExosAfterFront=true,botAlienOpening=true,botAlienBuilders=true,botOnosHealth=true,botAlienAttackLead=true,botAlienHiveDefenders=true,botAlienFlank=true,botAlienFlankAfter=true,botLerkBiteAim=true,botLerkSpikeAim=true,botLerkFightHeight=true,botLerkShotgunRange=true,botDebug=true,botMarineLog=true}
 C.sections,C.single=sections,single       -- AdminSet.lua
 local labels={}

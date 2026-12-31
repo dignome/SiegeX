@@ -63,6 +63,7 @@ kSiegeConfig = {
         sg_bumrush = { { -65.4, -3.26, -54 }, { -41.2, -3.26, -64.5 } },
     },
     devourDamage = 75,              -- damage per blow with the axe, before weapon upgrades (nil: TEH's own, as without the axe). devour.axeDamage in SiegeX.json
+    devourSelfDamage = 20,          -- health each blow with the axe costs the marine himself (nil: TEH's own, 5). devour.axeSelfDamage in SiegeX.json
     devourRescue = true,            -- a marine who counts as swallowed with no Onos is made a marine again (siegex/DevourRescue.lua)
     truce = true,
     truceInWarmup = false,

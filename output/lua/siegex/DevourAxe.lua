@@ -1,7 +1,8 @@
 -- What a marine sees while an Onos has him swallowed: the stomach round him, and his own arms with
 -- his axe, chopping at it. Loaded after TEH's lua/Combat/DevouredViewModel.lua (not loaded without TEH).
 -- TEH's stomach view model still runs, unseen, and its animation still deals every blow. So strike
--- rate and who can be swallowed stay TEH's. The damage of a blow with the axe is devourDamage in sg_Config.lua. Everything here is drawn for the marine himself.
+-- rate and who can be swallowed stay TEH's. The damage of a blow with the axe is devourDamage in sg_Config.lua,
+-- and what it costs him himself is devourSelfDamage. Everything here is drawn for the marine himself.
 -- Only with "devour": { "mode": "axe" } in SiegeX.json, or by chance with "random". In mode normal, the default, TEH's own devour stays as it is. Each swallowed
 -- marine keeps the mode he was swallowed with.
 Script.Load("lua/sg_Config.lua")
@@ -23,8 +24,25 @@ Shared.LinkClassToMap("DevouredViewModel", DevouredViewModel.kMapName, { sxNorma
 -- TEH reads this global at every blow. With the axe it holds devourDamage for that blow only, so a marine in mode
 -- normal always strikes with TEH's own damage, whatever that is.
 local baseTag = DevouredViewModel.OnTag
+
+-- What a blow takes from the marine himself is a fixed number inside TEH's OnTag. TEH takes it with DeductHealth and names
+-- this weapon as the cause, and nothing else does, so the number is changed there. Digestion names the Onos' weapon.
+local function setOwnCost(marine)
+    if not Server or not marine or marine.sxBlowCost or not marine.DeductHealth then return end
+    marine.sxBlowCost = true
+    local deduct = marine.DeductHealth
+    marine.DeductHealth = function(player, damage, attacker, doer, ...)
+        if doer and doer.isa and doer:isa("DevouredViewModel") and not doer.sxNormal then
+            damage = tonumber(kSiegeConfig.devourSelfDamage) or damage
+            if damage <= 0 then return false, 0 end
+        end
+        return deduct(player, damage, attacker, doer, ...)
+    end
+end
+
 if baseTag then
     function DevouredViewModel:OnTag(...)
+        if not self.sxNormal then setOwnCost(self:GetParent()) end
         local damage = not self.sxNormal and tonumber(kSiegeConfig.devourDamage)
         if not damage then return baseTag(self, ...) end
         local own = kDevourPunchDamage
