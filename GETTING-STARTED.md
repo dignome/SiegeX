@@ -63,6 +63,8 @@ SiegeX does not use the amounts a map sets for SiegePlusPlus unless you ask for 
 
 ## 2. Basic settings in SiegeX.json
 
+This file is created when you first run the SiegeX mod.
+
 The file is `siegex/SiegeX.json` in the config folder. Put in only what you want to change. What you leave out keeps SiegeX's default. Nothing under `"example"` in the new file is used: copy settings out of it to the top level.
 
 ```json
