@@ -66,7 +66,7 @@ Event.Hook("UpdateServer", function()
         if not F.enabled() or not PlayerBot or not BotMotion or not TeamBrain then return end
         installed = true
         for _, name in ipairs({"RetreatHeal", "OnosYield", "PhaseGateWalkIn", "Sidestep", "MoveTargetLevel",
-                "LevelStuck", "PathStart", "Walk", "MacPaths", "MacBuild", "GateQueue", "PushTarget", "WorkLevel", "Doors", "DoorTarget", "RoomNames", "CrouchSpots", "DrifterBuild", "AlienWay", "AtStructure", "LerkFight", "ExploreWay", "BuildUse", "CystSeeds"}) do
+                "LevelStuck", "PathStart", "Walk", "MacPaths", "MacBuild", "GateQueue", "PushTarget", "WorkLevel", "Doors", "DoorTarget", "BreakDoor", "RoomNames", "CrouchSpots", "DrifterBuild", "AlienWay", "AtStructure", "LerkFight", "ExploreWay", "BuildUse", "CystSeeds"}) do
             Script.Load("lua/siegex/field/" .. name .. ".lua")
         end
     end
