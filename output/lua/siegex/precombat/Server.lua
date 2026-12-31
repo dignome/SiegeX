@@ -277,16 +277,24 @@ local function refill(p)
         if w.GetMaxAmmo and w.ammo~=nil then w.ammo=w:GetMaxAmmo() end
     end)
 end
--- Players who touch nothing hold a place others could use. The game notes the time of the last key or
--- mouse move. A start turns the view, which can look like a mouse move, so the second after it is
--- left out: being knocked out again and again does not keep anybody in.
+-- Players who touch nothing hold a place others could use. Input.lua hands over every move of a player, and
+-- the time of the last one with a key or a turned mouse counts. A start turns the view, which can look like a
+-- mouse move, so the second after it is left out: being knocked out again and again does not keep anybody in.
 local kIdleWarning=5
+function P.noteInput(p,input)
+    local s=session(p)
+    if not s then return end
+    local move=input.move
+    if input.commands~=0 or move.x~=0 or move.y~=0 or move.z~=0
+        or s.seenYaw and (s.seenYaw~=input.yaw or s.seenPitch~=input.pitch) then s.lastInput=Shared.GetTime() end
+    s.seenYaw,s.seenPitch=input.yaw,input.pitch
+end
 local function idles(client,s,p,now)
     local most=tonumber(kSiegeConfig and kSiegeConfig.preCombatAFK) or 30
     if most<=0 then return false end
-    local input=p.timeLastNotAFK or now
+    local input=s.seenYaw and s.lastInput or not s.seenYaw and now      -- no move seen at all: he is not to blame
     s.active=s.active or now
-    if input>s.active and (not s.moved or input>s.moved+1) then s.active=input end
+    if input and input>s.active and (not s.moved or input>s.moved+1) then s.active=input end
     if now-s.active>=most then return true end
     local warn=now-s.active>=most-kIdleWarning
     if warn~=(s.idleWarned or false) then

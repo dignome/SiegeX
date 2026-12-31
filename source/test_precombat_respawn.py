@@ -123,6 +123,6 @@ k.player.pos=Vector(-29,0,0) step(.1) step(1) assert(P.sessions[k])             
 hit(k,k) k.player.pos=Vector(29,0,0) kSiegeConfig.preCombatExit=0 step(.1) assert(home(k))""")
 # Even when a body cannot be exchanged, and for one who leaves the pad's queue, the team or the server meanwhile.
 world().execute("hit(k,m) stuck=true P.reset() assert(home(m) and home(k) and next(P.sessions)==nil)")
-world().execute("hit(k,m) kSiegeConfig.preCombatAFK=1 m.player.timeLastNotAFK=0 step(.1) step(1.2) assert(not P.sessions[m] and not m.player.blocked and m.player.pos.x>=490)")
+world().execute("hit(k,m) kSiegeConfig.preCombatAFK=1 local still={move=Vector(0,0,0),commands=0,yaw=0,pitch=0} P.noteInput(m.player,still) step(.1) P.noteInput(m.player,still) step(1.2) assert(not P.sessions[m] and not m.player.blocked and m.player.pos.x>=490)")
 world().execute("hit(k,m) handles[m.player.id]=nil step(.1) assert(not P.sessions[m]) hit(m,k) k.player.team=1 step(.1) assert(not P.sessions[k] and not k.player.blocked)")
 print("Pre-combat respawn wait: held, safe, one kill, refill, setting, five ways pre-combat ends, failed exchange, AFK, disconnect, kill feed and a Gorge's buildings passed")

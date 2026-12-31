@@ -226,20 +226,29 @@ LuaRuntime().execute("assert(loadstring(...))", client)
 # Idle players leave after 30 seconds, warned for the last 5. Knockouts do not keep them in.
 lua = LuaRuntime()
 lua.execute("""
-kSiegeConfig={} said={} Server={SendNetworkMessage=function(_,n,m) assert(n=="SXPracticeIdle") said[#said+1]=m.ends end}
+kSiegeConfig={} said={} P={} Server={SendNetworkMessage=function(_,n,m) assert(n=="SXPracticeIdle") said[#said+1]=m.ends end}
 """ + server[server.index("local kIdleWarning=5"):server.index("local function respawn(p)")] + """
-local s,p={},{timeLastNotAFK=0}
-for t=0,24 do assert(not idles(1,s,p,t)) end assert(#said==0)
+local clock,s=0 local p={timeLastNotAFK=0}      -- the game's own time stands still, as under Shine's afkkick
+function session(q) return q==p and s or nil end Shared={GetTime=function() return clock end}
+local function put(t,x,commands,yaw) clock=t P.noteInput(p,{move={x=x or 0,y=0,z=0},commands=commands or 0,yaw=yaw or 1,pitch=0}) end
+s={} for t=0,24 do put(t) assert(not idles(1,s,p,t)) end assert(#said==0)
 assert(not idles(1,s,p,25) and not idles(1,s,p,26) and #said==1 and said[1]==30)
-p.timeLastNotAFK=27 assert(not idles(1,s,p,27) and #said==2 and said[2]==0)
-assert(not idles(1,s,p,56.9) and idles(1,s,p,57))
-s,p={},{timeLastNotAFK=0} local out
-for t=0,60 do if t%9==0 then s.moved=t p.timeLastNotAFK=t+.2 end if idles(1,s,p,t) then out=t break end end assert(out==30,out)
-s,p={},{timeLastNotAFK=0} for t=0,90 do if t%9==0 then s.moved=t end p.timeLastNotAFK=t assert(not idles(1,s,p,t)) end   -- playing
-s,p={active=5},{} assert(not idles(1,s,p,6))
-kSiegeConfig.preCombatAFK=0 assert(not idles(1,{active=0},{timeLastNotAFK=0},500))
+put(27,1) assert(not idles(1,s,p,27) and #said==2 and said[2]==0)
+for t=28,56 do put(t) assert(not idles(1,s,p,t)) end assert(idles(1,s,p,57))
+for _,a in ipairs({{1},{0,4},{0,0,"turn"}}) do      -- walking, a button, only the mouse
+    s={} for t=0,120 do put(t,a[1],a[2],a[3] and t+1) assert(not idles(1,s,p,t)) end
+end
+s={} local out for t=0,60 do if t%9==0 then s.moved=t put(t+.2,0,0,t+2) end if idles(1,s,p,t) then out=t break end end assert(out==30,out)
+s={} for t=0,90 do if t%9==0 then s.moved=t end put(t,1) assert(not idles(1,s,p,t)) end   -- playing, knocked out often
+s={active=5} assert(not idles(1,s,p,6)) P.noteInput({},{})      -- nobody in here
+assert(not idles(1,{active=0},p,500))      -- no move ever seen: stays
+kSiegeConfig.preCombatAFK=0 assert(not idles(1,{active=0,seenYaw=1},p,500))
 """)
 assert "elseif idles(client,s,p,now) then" in server
+# The hook: every move reaches P.noteInput only while somebody is inside, and always the function before it.
+lua = LuaRuntime(); lua.execute("Server={} n,m=0,0 Player={OnProcessMove=function(_,i,x) m=m+i+x return 7 end} SiegeXPractice={sessions={},noteInput=function() n=n+1 end}")
+lua.execute((Path(__file__).resolve().parents[1] / "output/lua/siegex/precombat/Input.lua").read_text())
+lua.execute("assert(Player:OnProcessMove(1,2)==7 and n==0 and m==3) SiegeXPractice.sessions.a={} assert(Player:OnProcessMove(1,2)==7 and n==1 and m==6) SiegeXPractice=nil Player:OnProcessMove(1,2)")
 
 # The message at the portal.
 lua = LuaRuntime()
