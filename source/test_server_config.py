@@ -221,6 +221,9 @@ assert "Nothing changes" in again({"jumpPackBoost": {"recharge": 5}, "maps": {"m
 c, log, g = server({"ninjaCloak": {"duration": 20, "recharge": 0}, "maps": {"sg_a": {"ninjaCloak": {"limitWeapons": False, "touchRange": 9}, "ninjaCloaks": [[1, 0, 1]]}}})
 assert (c.ninjaDuration, c.ninjaRecharge, c.ninjaTouchRange, c.ninjaLimitWeapons) == (20, 0, 1.7, True) and dict(c.ninjaMaps["sg_a"]) == {"limitWeapons": False} and len(c.serverPickups["sg_a"]) == 1 and log().count("gnored") == 1, log()
 g, again, times, next_round = reloadable({}); assert "In use now: my_map.ninjaCloak, ninjaCloak.limitWeapons" in again({"ninjaCloak": {"limitWeapons": False}, "maps": {"my_map": {"ninjaCloak": {"limitWeapons": True}}}}); assert g.kSiegeConfig.ninjaLimitWeapons is False and g.kSiegeConfig.ninjaMaps["my_map"]["limitWeapons"] is True
+# How the doors look: with the next map change, for all maps or one.
+c, log, g = server({"doorLook": "skull", "maps": {"sg_a": {"doorLook": "map"}, "sg_b": {"doorLook": False}}}); assert c.doorLook == "siegex" and dict(c.doorLookMaps) == {"sg_a": "map"} and log().count("gnored") == 2, log()
+g, again, times, next_round = reloadable({}); out = again({"doorLook": "map", "maps": {"my_map": {"doorLook": "siegex"}}}); assert "From the next map change: doorLook, my_map.doorLook" in out and "next round" not in out, out
 # Nothing keeps an old copy: these files read the settings when they use them.
 for f, word in (("siegex/DevourAxe.lua", "devourDamage"), ("siegex/MarineGuard.lua", "botMarineGuardShare")): assert "local k" not in [l for l in read(f).splitlines() if word in l and "--" not in l][0]
 print("SiegeX.json: first start, example, every setting, bad values, broken files, positions and their use passed")

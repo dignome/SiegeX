@@ -45,6 +45,10 @@ A server operator can add jump packs and Ninja Cloaks to any map with `jumpPacks
 
 Check the server log for the active build, map pickup count and adjusted times. TEH shortens front times above four minutes and shifts later events. Check door collision and pathing, truce, countdowns, breakables, early opening and sudden death. With cheats enabled during a round use frontdoor, siegedoor, siegedoor2 (if configured) and suddendeath in that order. Repeat after reset.
 
+## Door looks
+
+`doorLook` in SiegeX.json, for all maps or in a map's entry, from the next map change: `siegex` (default) shows front, siege and sudden death doors for which the map has only the standard Eclipse door as SiegeX's (`doorModelFront`, `doorModelSiege`, `doorModelSuddenDeath` in lua/sg_Config.lua), `map` leaves every door as the map has it. Doors a map maker chose, plugs deeper than `doorPlugDepth` and second siege doors stay in both. Test: source/test_door_look.py.
+
 ## Shield Generator and Tesla Coil
 
 One fully built Shield Generator spawns near the marine starting tech point each

@@ -133,6 +133,14 @@ These stand on their own, not inside another group:
                                                    at most, one more removes the oldest),
                                                    H held clears the waypoints. Each player can
                                                    change both keys: Options, Mods, SiegeX.
+    doorLook                  "siegex"             How the siege doors look. They open, block and
+                                                   are walked round the same either way. Changes
+                                                   come with the next map change.
+                                       "siegex"    Front, siege and sudden death doors for which
+                                                   the map has only the standard Eclipse door get
+                                                   SiegeX's look. Doors a map maker chose himself
+                                                   stay as they are.
+                                       "map"       Every door stays as the map has it.
     relevancyDistance         -      40 to 100     How far away players still see others and
                                                    structures, in metres. Left out: what the map
                                                    sets, else the game's 40. More costs server
@@ -396,6 +404,7 @@ Starting resources
 View distance
 
     relevancyDistance   40 to 100    As in section 3, for this map only: "sg_cave": { "relevancyDistance": 50 }
+    doorLook                         The same: "sg_cave": { "doorLook": "map" }
 
 ARC range
 
@@ -620,7 +629,7 @@ Commands in the server console:
 sx_reload uses these at once: the pre-combat limits, afkSeconds, protectionSeconds,
 respawnSeconds, endBeforeFront, turning pre-combat off, announcer, gorgeGroup, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, arcRangeRooms, phaseGates and everything in "commanderReturn", "jumpPackBoost", "ninjaCloak", "devour" and "bots". A marine already swallowed keeps his mode. The rest waits for
 the next round: door times, bot positions, siegeRooms, siegeRooms2, pickups, turning pre-combat on, the arenas to
-skip, startingShieldGenerator, shieldGenerators, startingResources, playerIncome and supply. relevancyDistance waits for the
+skip, startingShieldGenerator, shieldGenerators, startingResources, playerIncome and supply. relevancyDistance and doorLook wait for the
 next map change. The server log says what is in use now and what follows.
 If the file is not valid JSON the settings in use stay.
 
@@ -690,7 +699,7 @@ Changing a setting while playing:
 The names are those of sections 3 and 4. Capital letters do not matter here, and the group can be
 left out when only one group has the name. With Shine's chatbox names are suggested while you type,
 three at a time: !sxset arc offers bots.arcs. The up and down arrow keys take one. "map" works for the
-door times, relevancyDistance, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, startingResources,
+door times, relevancyDistance, doorLook, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, startingResources,
 playerIncome, supply, jumpPackBoost and ninjaCloak, and for the places and rooms above. Those always mean the map being
 played, and a room the map does not have is refused. Pickups are placed with !sxspawn (section 4).
 A wrong value changes nothing. A right one is written into SiegeX.json and used as
@@ -746,7 +755,7 @@ cannot be healed or repaired. Eggs and who wins the round follow Siege2.0-TEH's 
 or the standard game's without it.
 
 The truce before the doors open, the distance between enemy command structures,
-repairs in sudden death, and how doors look. Editing files in the mod's folder does not help:
+and repairs in sudden death. Editing files in the mod's folder does not help:
 the next Workshop update puts them back.
 
 

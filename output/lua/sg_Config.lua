@@ -76,6 +76,10 @@ kSiegeConfig = {
     doorOutline = true,
     doorObstacleBox = true,
     doorSlowSeconds = 5,            -- a door that needs longer than this to make room stays shut for bots and ARCs until then (0 = off)
+    -- "siegex": a door for which the map only has the standard Eclipse door is shown as the ones below. "map": every map
+    -- keeps its own. doorLook in SiegeX.json, for all maps or one (sg_FuncDoor.lua, once as the map loads).
+    doorLook = "siegex",
+    doorLookMaps = {},
     doorModelFront = "skull",
     doorModelSiege = "skull",
     doorModelSuddenDeath = "window",

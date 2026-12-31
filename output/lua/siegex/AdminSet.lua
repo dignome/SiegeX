@@ -518,7 +518,7 @@ local function listMap(map)
         if front and front.server then parts[#parts+1]=kind.name.." "..frontText(front) end
     end
     table.sort(parts)
-    if #parts==0 then return {"SiegeX.json has nothing of these for "..map..": "..table.concat(times,", ")..", relevancyDistance, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, arcRangeRooms, marineFront, alienFront, phaseGates, arcSpot, arcRoute, shieldGenerators, siegeRooms, siegeRooms2, startingResources, playerIncome, supply, jumpPackBoost, ninjaCloak."} end
+    if #parts==0 then return {"SiegeX.json has nothing of these for "..map..": "..table.concat(times,", ")..", relevancyDistance, doorLook, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, arcRangeRooms, marineFront, alienFront, phaseGates, arcSpot, arcRoute, shieldGenerators, siegeRooms, siegeRooms2, startingResources, playerIncome, supply, jumpPackBoost, ninjaCloak."} end
     return wrap(map..": ",parts)
 end
 
@@ -645,7 +645,7 @@ function C.setNames()
     return C.names
 end
 function C.setValues()
-    local out={"true","false","default","normal","axe","random","saved","onos","off","none","voice1","voice2","classic","custom"}
+    local out={"true","false","default","normal","axe","random","saved","onos","off","none","voice1","voice2","classic","custom","siegex","map"}
     for _,room in ipairs(SiegeXRooms or {}) do out[#out+1]=room.name end
     out[#out+1]="add"
     out[#out+1]="remove"

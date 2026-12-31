@@ -11,7 +11,7 @@ local C={maps={},spots={marineFront="botMarineFrontSpot",alienFront="botAlienFro
     pickups={ninjaCloaks="siegeninjacloakdrop",jumpPacks="siegejumppackdrop"},
     other={startingResources="startingMaps",playerIncome="incomeMaps",supply="supplyMaps",jumpPackBoost="jumpPackMaps",ninjaCloak="ninjaMaps"},
     nested={supply=true}}       -- further names in a map's entry that are not door times
-C.numbers={relevancyDistance="relevancyMaps",arcRangeOutsideSiege="arcRangeMaps",arcRangeInsideSiege="arcRangeInsideMaps",shieldGeneratorRange="shieldRangeMaps"}
+C.numbers={relevancyDistance="relevancyMaps",arcRangeOutsideSiege="arcRangeMaps",arcRangeInsideSiege="arcRangeInsideMaps",shieldGeneratorRange="shieldRangeMaps",doorLook="doorLookMaps"}
 SiegeXServerConfig=C
 local config=kSiegeConfig
 -- Both teams' limit in sg_Config.lua, for each by itself (TeamSupply.lua).
@@ -94,6 +94,10 @@ end
 local function announcer(v)
     if v=="voice1" or v=="voice2" or v=="classic" or v=="custom" then return v end
     return nil,"\"voice1\", \"voice2\", \"classic\" or \"custom\""
+end
+local function doorLook(v)
+    if v=="siegex" or v=="map" then return v end
+    return nil,"\"siegex\" or \"map\""
 end
 local function point(v,most)
     if type(v)~="table" or #v<3 or #v>(most or 3) then return end
@@ -259,6 +263,7 @@ local single={
     gorgeGroup={"gorgeGroup",switch},
     announcer={"announcer",announcer},
     relevancyDistance={"relevancyDistance",number(40,100)},
+    doorLook={"doorLook",doorLook},
     arcRangeOutsideSiege={"arcRangeOutsideSiege",number(8,26)},
     arcRangeInsideSiege={"arcRangeInsideSiege",number(8,26)},
 }
@@ -278,7 +283,7 @@ for _,field in pairs(C.spots) do own[field]=config[field] or {} end
 C.own=own                     -- AdminSet.lua
 local ownRanges={arcRangeMaps=config.arcRangeMaps or {},arcRangeInsideMaps=config.arcRangeInsideMaps or {}}
 local function defaults()
-    local out={serverPickups={},serverTimes={},startingMaps={},incomeMaps={},supplyMaps={},relevancyMaps={},arcRangeMaps={},arcRangeInsideMaps={},shieldRangeMaps={},jumpPackMaps={},ninjaMaps={},numbersGiven={}}
+    local out={serverPickups={},serverTimes={},startingMaps={},incomeMaps={},supplyMaps={},relevancyMaps={},doorLookMaps={},arcRangeMaps={},arcRangeInsideMaps={},shieldRangeMaps={},jumpPackMaps={},ninjaMaps={},numbersGiven={}}
     for field,list in pairs(ownRanges) do for map,range in pairs(list) do out[field][map]=range end end
     for field,value in pairs(own) do out[field]=value end
     for _,field in pairs(C.spots) do

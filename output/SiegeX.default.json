@@ -7,6 +7,7 @@
     "shieldGeneratorRange": 12,
     "gorgeGroup": true,
     "announcer": "voice2",
+    "doorLook": "siegex",
     "relevancyDistance": 40,
     "startingResources": { "useMap": false, "team": 600, "player": 100, "freeUntilFront": false },
     "playerIncome": { "enabled": false, "perTower": 0.125 },

@@ -23,7 +23,7 @@ function Angles(a) return {yaw=a.yaw,GetCoords=function(s) local c,n=math.cos(s.
 Server,Client=(SIDE=="server") and {} or nil,(SIDE=="client") and {} or nil
 Event={Hook=function() end} Script={Load=function() end} function PrecacheAsset(p) return p end
 function GetFileExists() return true end
-said={} Shared={Message=function(m) said[#said+1]=m end,LinkClassToMap=function() end,PrecacheModel=function() end,
+said={} Shared={GetMapName=function() return 'sg_test' end,Message=function(m) said[#said+1]=m end,LinkClassToMap=function() end,PrecacheModel=function() end,
  GetModelIndex=function(m) return m end,GetModel=function(m) return {GetExtents=function() return EXT[m][1],EXT[m][2] end} end}
 E="models/props/eclipse/eclipse_wallmodsE_02_door.model" L,R="left","right"
 EXT={[E]={Vector(.57,.09,.12),Vector(2.88,2.53,.49)},left={Vector(-1.42,0,-.1),Vector(0,2.54,.12)},right={Vector(-.11,0,-.1),Vector(1.38,2.54,.12)},

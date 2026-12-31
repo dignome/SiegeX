@@ -112,7 +112,12 @@ local function GetFallbackModel()
 end
 
 -- The model kSiegeConfig asks for, for this kind of door, if it is installed.
+-- None where the map's own doors are to stay (doorLook, server only).
 local function GetConfiguredModel(doorType)
+
+    if ((kSiegeConfig.doorLookMaps or {})[Shared.GetMapName()] or kSiegeConfig.doorLook) == "map" then
+        return nil
+    end
 
     local style
     if doorType == kSiegeDoorType then
