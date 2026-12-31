@@ -13,7 +13,7 @@ For server operators: replacing SiegePlusPlus with SiegeX, the basic settings, w
    | **SiegeX, add** | 3861831829 | e62ee095 |
 
    Never run SiegePlusPlus and SiegeX together.
-3. Replace two maps that do not work with SiegeX as they are, sg_fort_siege_v2 and sg_isolation. See Maps below.
+3. Replace the two map mod ID's that do not work with SiegeX as they are, sg_fort_siege_v2 and sg_isolation. See Maps below.
 4. Start the server. The first start makes `siegex/SiegeX.json` in the config folder, and the server log says `[siegex] SiegeX.json: created`.
 
 Section 5 has a complete `MapCycle.json` to start from. Keep your other mods, such as Shine, in the list at the top. Players download the mods when they join.
