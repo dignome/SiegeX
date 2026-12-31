@@ -123,7 +123,7 @@ These stand on their own, not inside another group:
                                        "custom"    Those of another mod on the server that
                                                    brings its own (section 12). Without one,
                                                    voice2 is heard.
-    gorgeGroup                false  true, false   true: a Gorge can lead the Whips and chambers it put
+    gorgeGroup                true   true, false   true: a Gorge can lead the Whips and chambers it put
                                                    down as an attack group and set attack
                                                    waypoints. Needs Siege2.0-TEH or the Gorge Toys
                                                    mod: the standard Gorge has nothing that walks.

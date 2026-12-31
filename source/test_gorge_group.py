@@ -18,7 +18,7 @@ class={} Gorge={}
 """
 def vm(side):
     lua = LuaRuntime(); lua.execute(BASE); lua.execute(side)
-    lua.execute((root / "sg_Config.lua").read_text(encoding="utf-8-sig")); lua.execute("assert(kSiegeConfig.gorgeGroup==false) kSiegeConfig.gorgeGroup=true"); lua.execute((root / "siegex/gorge/Group.lua").read_text(encoding="utf-8"))
+    lua.execute((root / "sg_Config.lua").read_text(encoding="utf-8-sig")); lua.execute("assert(kSiegeConfig.gorgeGroup==true)"); lua.execute((root / "siegex/gorge/Group.lua").read_text(encoding="utf-8"))
     return lua
 s = vm("""
 Server={HookNetworkMessage=function(n,f) hooks[n]=f end,GetOwner=function(p) return p.client end,

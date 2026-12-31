@@ -5,7 +5,7 @@
     "times": { "front": 4, "siege": 18, "siege2": 20, "suddenDeath": 25 },
     "startingShieldGenerator": true,
     "shieldGeneratorRange": 12,
-    "gorgeGroup": false,
+    "gorgeGroup": true,
     "announcer": "voice2",
     "relevancyDistance": 40,
     "startingResources": { "useMap": false, "team": 600, "player": 100, "freeUntilFront": false },

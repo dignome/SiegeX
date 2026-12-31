@@ -295,7 +295,7 @@ kSiegeConfig = {
     gorgeRequestRecycle = true, -- only for a pending request short on supply
 
     -- A Gorge leads its own Whips and chambers (siegex/gorge/Group.lua). SiegeX.json: gorgeGroup.
-    gorgeGroup = false,
+    gorgeGroup = true,
     gorgeGroupClasses = { "Whip", "Crag", "Shift", "Shade" },   -- and what is built on them (Gorge Toys)
     gorgeGroupClearHold = 0.7,      -- seconds Drop is held to clear the group, H to clear the waypoints
     gorgeGroupMax = 6,              -- structures in one group (8 at the very most)

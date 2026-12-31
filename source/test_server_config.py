@@ -52,8 +52,8 @@ lua.execute("""Server={} json={decode=function() return {} end} kSiegeConfig={bo
 assert "cannot be created" in lua.globals().said
 # Every setting arrives.
 c, log, g = server({"preCombat": {"enabled": False, "share": 1, "minPlayers": 1, "maxPlayers": 20, "afkSeconds": 0, "protectionSeconds": 0, "respawnSeconds": 1.5, "endBeforeFront": 60, "skip": ["hollow", "Attic"]},
-    "announcer": "classic", "gorgeGroup": True, "startingShieldGenerator": False, "relevancyDistance": 55.5, "startingResources": {"useMap": True, "team": 0, "player": 50, "freeUntilFront": True}, "playerIncome": {"enabled": True, "perTower": 0.3}, "commanderReturn": {"enabled": True, "seconds": 45}, "devour": {"mode": "random", "axeChance": 0.25, "axeDamage": 30}, "bots": {"arcs": 6, "frontSentries": 0, "frontPortals": 0, "frontLab": False, "guardShare": 0, "alienOpening": "onos", "alienBuilders": 1, "onosHealth": 0.6, "hiveDefenders": 0.5, "alienAttackLead": 90, "flankTunnel": False, "flankAfter": 300, "lerkBite": 55, "lerkSpikes": 0, "lerkHeight": 5, "lerkShotgun": 20.5, "log": 2}})
-assert vals(c) == ["classic", True, False, 1, 1, 20, 0, 0, 1.5, 60, False, 55.5, True, 0, 50, True, True, 0.3, 30, "random", 0.25, True, 45, 6, 0, 0, False, 0, "onos", 1, 0.6, 0.5, 90, False, 300, 55, 0, 5, 20.5, 2, True], vals(c)
+    "announcer": "classic", "gorgeGroup": False, "startingShieldGenerator": False, "relevancyDistance": 55.5, "startingResources": {"useMap": True, "team": 0, "player": 50, "freeUntilFront": True}, "playerIncome": {"enabled": True, "perTower": 0.3}, "commanderReturn": {"enabled": True, "seconds": 45}, "devour": {"mode": "random", "axeChance": 0.25, "axeDamage": 30}, "bots": {"arcs": 6, "frontSentries": 0, "frontPortals": 0, "frontLab": False, "guardShare": 0, "alienOpening": "onos", "alienBuilders": 1, "onosHealth": 0.6, "hiveDefenders": 0.5, "alienAttackLead": 90, "flankTunnel": False, "flankAfter": 300, "lerkBite": 55, "lerkSpikes": 0, "lerkHeight": 5, "lerkShotgun": 20.5, "log": 2}})
+assert vals(c) == ["classic", False, False, 1, 1, 20, 0, 0, 1.5, 60, False, 55.5, True, 0, 50, True, True, 0.3, 30, "random", 0.25, True, 45, 6, 0, 0, False, 0, "onos", 1, 0.6, 0.5, 90, False, 300, 55, 0, 5, 20.5, 2, True], vals(c)
 rooms = re.findall(r'\{ name="(\w+)"', read("siegex/precombat/Arenas.lua")); assert "Hollow" in rooms
 def skip(names):
     c, log, g = server({"preCombat": {"skip": names}})
@@ -205,7 +205,7 @@ g, again, times, next_round = reloadable({}); g.loadstring("SiegeXPractice.room=
 assert "Pre-combat ends now" in again({"preCombat": {"enabled": False}}) and c.preCombatEnabled is False; assert "ends now" not in again({"preCombat": {"enabled": False}})
 assert "From the next round: preCombat.enabled" in again({}) and c.preCombatEnabled is False; next_round(); assert c.preCombatEnabled is True
 # Who may: the server console, a player with cheats, a Shine admin.
-g, again, times, next_round = reloadable({}); assert g.kSiegeConfig.gorgeGroup is False and "In use now: gorgeGroup" in again({"gorgeGroup": True}) and g.kSiegeConfig.gorgeGroup is True
+g, again, times, next_round = reloadable({}); assert g.kSiegeConfig.gorgeGroup is True and "In use now: gorgeGroup" in again({"gorgeGroup": False}) and g.kSiegeConfig.gorgeGroup is False
 g, again, times, next_round = reloadable({}, shine=True); lua = g.loadstring; g.file = json.dumps({"devourDamage": 33})
 lua("hooks.Console_sx_reload('player')")(); assert g.kSiegeConfig.devourDamage == 75 and len(g.told) == 0
 assert [g.registered[1], g.registered[2], g.registered[3]] == ["sh_siegex_reload", "sxreload", None]

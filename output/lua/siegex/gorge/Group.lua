@@ -15,7 +15,7 @@
 --
 -- Each player sets both keys in Options, Mods, SiegeX (siegex/menu).
 -- The group fights by itself, as those structures always do. A Whip cannot strike while it walks.
--- Off by default. gorgeGroup in SiegeX.json switches all of it on or off. The server decides: with it off no client shows anything.
+-- On by default. gorgeGroup in SiegeX.json switches all of it on or off. The server decides: with it off no client shows anything.
 -- Settings: gorgeGroup... in sg_Config.lua. Loaded by sg_Shared.lua.
 
 if not Gorge or SiegeXGorgeGroupLoaded then return end

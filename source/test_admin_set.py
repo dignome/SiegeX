@@ -23,7 +23,7 @@ c = g.kSiegeConfig; data = lambda: json.loads(g.files[F])
 def say(words): return list(g.SiegeXServerConfig.set(words).values())
 def same(words, *parts):            # an answer that changes nothing
     was = g.files[F]; out = say(words); assert g.files[F] == was and all(p in " ".join(out) for p in parts), (words, out); return out
-same("", "bots.arcs 5", "general", "map"); same("bots", "arcs 4", "log 0"); same("general", "gorgeGroup false", "relevancyDistance not set"); same("times", "front not set"); same("map", "nothing of these for sg_froyo")
+same("", "bots.arcs 5", "general", "map"); same("bots", "arcs 4", "log 0"); same("general", "gorgeGroup true", "relevancyDistance not set"); same("times", "front not set"); same("map", "nothing of these for sg_froyo")
 assert all(len(l) <= 125 for w in ("bots", "preCombat", "startingResources") for l in say(w))
 same("bots.arcs", "is 4", "whole number from 1 to 6"); same("devour.mode", "is normal", "random"); same("preCombat.skip", "none", "Foundry, Hollow")
 # Set: checked, written, used, everything else in the file kept, the old file beside it.

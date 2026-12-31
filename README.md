@@ -294,7 +294,7 @@ This adaptation of TheDudes Server Files requires gorgeRequests and botAlienEnab
 
 ## Gorge attack group
 
-Ported from SiegeX++. `gorgeGroup` in SiegeX.json (default false, sx_reload uses it at once) switches it on. A Gorge leads the Whips and chambers it put down itself: Whips with TEH (Crags, Shifts and Shades too in Origin Form), or the structures of the Gorge Toys mod. The standard game alone gives a Gorge nothing that walks. What the commander or a structure request placed is not included.
+Ported from SiegeX++. `gorgeGroup` in SiegeX.json (default true, sx_reload uses it at once) switches it on or off. A Gorge leads the Whips and chambers it put down itself: Whips with TEH (Crags, Shifts and Shades too in Origin Form), or the structures of the Gorge Toys mod. The standard game alone gives a Gorge nothing that walks. What the commander or a structure request placed is not included.
 
 * Both keys are the player's own setting in Options, Mods, SiegeX (lua/siegex/menu, test source/test_group_keys.py): Assignment, G unless changed, and Waypoint, H unless changed.
 * Assignment while looking at one within 12 m: into the group or out of it, six at most. Every member has a small ring on the Gorge's screen.
