@@ -1,6 +1,6 @@
 # SiegeX
 
-A siege game mode for Natural Selection 2, build 347+, played with or without Siege2.0-TEH. The front doors open first, the siege doors later, and sudden death ends long rounds.
+A siege game mode for Natural Selection 2, build 347+, tested to be compatible with Siege2.0-TEH. The front doors open first, the siege doors later, and sudden death ends long rounds.
 
 SiegeX adds siege doors and their timer, breakable doors, swimmable water, a pre-combat arena, map pickups, a Shield Generator for the marines at the start, siege behavior for the bots, and settings for server operators.
 
