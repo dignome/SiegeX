@@ -20,7 +20,7 @@ Section 5 has a complete `MapCycle.json` to start from. Keep your other mods, su
 
 ### Maps
 
-**Two maps are known not to work with SiegeX** in their older versions. Replace their IDs with those of the republished versions, which are compatible. The map names stay the same:
+**Two published map mods are known not to work with SiegeX** in their older versions. Replace their IDs with those of the republished versions, which are compatible. The map names stay the same:
 
 | Map | Take out | Put in | What changed |
 |---|---|---|---|
