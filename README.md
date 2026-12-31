@@ -15,6 +15,7 @@ On the server and the clients alike. Section 1 of output/MANUAL.txt says what di
 
 ## Where things are
 
+* [GETTING-STARTED.md](GETTING-STARTED.md): setting up a server, replacing SiegePlusPlus, basic settings and admin commands
 * output: the mod itself, as published on the Workshop
 * output/MANUAL.txt: the manual for server operators, map makers and mod authors
 * output/CREDITS.txt: origins, credits and the licence notice of ns2siege+
@@ -50,7 +51,10 @@ round. SiegeX retries placement for up to 15 seconds if the base is crowded.
 `startShieldSpots` in lua/sg_Config.lua (sg_bumrush has two), or `shieldGenerators` in a map's entry in
 SiegeX.json, sets how many there are on a map and where. Test: source/test_shield_places.py.
 The generator blocks Contamination and advancing Whips within 12 m and reduces
-Xenocide damage there by one third.
+Xenocide damage there by one third. `shieldGeneratorRange` in SiegeX.json changes the
+12 m, 3 to 40, for all maps or one, and is in use at once (`SiegeShieldRange()` in
+lua/siegex/defenses/ShieldGenerator.lua; clients get it as `ShieldRange` on the game
+info entity). Test: source/test_shield_range.py.
 
 Its hum is `source/soundsrc/shield-generator3.mp3`. `python source/soundsrc/make_shield_bank.py` packs it into
 `sound/sgx_shield.fev` (no FMOD tools needed). The loudness is `kHumVolume` in lua/siegex/defenses/ShieldGenerator.lua,

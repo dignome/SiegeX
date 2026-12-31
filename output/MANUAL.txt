@@ -110,6 +110,11 @@ These stand on their own, not inside another group:
     startingShieldGenerator   true   true, false   A finished Shield Generator in the marine
                                                    base at the start of each round. Section 4
                                                    has their places for single maps.
+    shieldGeneratorRange      12     3 to 40       How far each Shield Generator reaches, in
+                                                   metres. Inside it there is no Contamination,
+                                                   Whips cannot advance, and Xenocide does a third
+                                                   less damage. A wide one can cover a whole marine
+                                                   base and keep the aliens' siege plans out of it.
     announcer                 "voice2"             What is heard when the doors open and at
                                                    sudden death.
                                        "voice2"    A British voice, with an echo.
@@ -439,7 +444,11 @@ Shield Generators
     shieldGenerators  [ [ x, y, z ],    Where the marines' finished Shield Generators stand at the start
                         [ x, y, z ] ]   of each round, up to six. [ ] means none on this map.
 
-Without it one is put beside the first Command Station. Each covers 12 m. When something stands on
+    shieldGeneratorRange  3 to 40       How far they reach on this map, in metres. As in section 3, and
+                                        before the value there.
+
+Without shieldGenerators one is put beside the first Command Station. Each covers 12 m unless
+shieldGeneratorRange says otherwise. When something stands on
 the place it goes a little aside. With "startingShieldGenerator": false (section 3) there are none
 on any map. sg_bumrush has two built in, as its three marine tech points are far apart.
 
@@ -576,7 +585,7 @@ Commands in the server console:
     sx_bot <name>        Follow one bot. sx_bot alone stops it.
 
 sx_reload uses these at once: the pre-combat limits, afkSeconds, protectionSeconds,
-respawnSeconds, endBeforeFront, turning pre-combat off, announcer, gorgeGroup, arcRangeInsideSiege, arcRangeOutsideSiege, arcRangeRooms, phaseGates and everything in "commanderReturn", "devour" and "bots". A marine already swallowed keeps his mode. The rest waits for
+respawnSeconds, endBeforeFront, turning pre-combat off, announcer, gorgeGroup, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, arcRangeRooms, phaseGates and everything in "commanderReturn", "devour" and "bots". A marine already swallowed keeps his mode. The rest waits for
 the next round: door times, bot positions, siegeRooms, siegeRooms2, pickups, turning pre-combat on, the arenas to
 skip, startingShieldGenerator, shieldGenerators, startingResources, playerIncome and supply. relevancyDistance waits for the
 next map change. The server log says what is in use now and what follows.
@@ -648,7 +657,7 @@ Changing a setting while playing:
 The names are those of sections 3 and 4. Capital letters do not matter here, and the group can be
 left out when only one group has the name. With Shine's chatbox names are suggested while you type,
 three at a time: !sxset arc offers bots.arcs. The up and down arrow keys take one. "map" works for the
-door times, relevancyDistance, arcRangeInsideSiege, arcRangeOutsideSiege, startingResources,
+door times, relevancyDistance, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, startingResources,
 playerIncome and supply, and for the places and rooms above. Those always mean the map being
 played, and a room the map does not have is refused. Pickups are placed with !sxspawn (section 4).
 A wrong value changes nothing. A right one is written into SiegeX.json and used as

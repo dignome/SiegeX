@@ -283,10 +283,49 @@ if Client and kHumSound ~= "" then
 
 end
 
+-- How far a Shield Generator reaches, in metres: shieldGeneratorRange in SiegeX.json, for all maps or one. The server
+-- tells the clients through the game info entity, as a commander's own game checks where Contamination may go, too.
+local kRange = 12
+function SiegeShieldRange()
+
+    if Server then
+        local list = kSiegeConfig.shieldRangeMaps or { }
+        local range = tonumber(list[Shared.GetMapName()] or kSiegeConfig.shieldGeneratorRange) or kRange
+        return math.floor(range * 10 + 0.5) / 10        -- as exact as the clients get it
+    end
+
+    local info = GetGameInfoEntity and GetGameInfoEntity()
+    local range = info and info.ShieldRange or 0
+    return range > 0 and range or kRange
+
+end
+
+-- The circle a commander sees round a selected one.
+function ShieldGenerator:GetVisualRadius()
+    return SiegeShieldRange()
+end
+
+if Server then
+
+    local nextTell = 0
+    Event.Hook("UpdateServer", function()
+
+        local now = Shared.GetTime()
+        if now < nextTell and nextTell - now <= 1 then return end
+        nextTell = now + 1
+
+        local info = GetGameInfoEntity and GetGameInfoEntity()
+        local range = SiegeShieldRange()
+        if info and info.ShieldRange ~= range then info.ShieldRange = range end
+
+    end)
+
+end
+
 -- Is this point inside the range of a Shield Generator at work? (Any marine team's.)
 function SiegeShieldCovers(point)
 
-    local range = 12
+    local range = SiegeShieldRange()
 
     for _, generator in ientitylist(Shared.GetEntitiesWithClassname("ShieldGenerator")) do
 

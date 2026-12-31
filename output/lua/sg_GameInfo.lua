@@ -16,6 +16,7 @@ local networkVarsExt =
     ArcRangeOutside = "float (0 to 30 by 0.1)",     -- siegex/ArcRange.lua. 0: the full range
     ArcRangeInside = "float (0 to 30 by 0.1)",      -- the same, in the siege rooms
     ArcRangeRooms = "string (256)",                 -- single rooms with a range of their own, "13 Marine Hall" in each line
+    ShieldRange = "float (0 to 40 by 0.1)",         -- siegex/defenses/ShieldGenerator.lua. 0: not told yet
     SiegeRooms = "string (256)"                    -- siegex/SiegeRooms.lua. The map's own list of siege rooms
 }
 

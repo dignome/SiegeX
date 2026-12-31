@@ -11,7 +11,7 @@ local C={maps={},spots={marineFront="botMarineFrontSpot",alienFront="botAlienFro
     pickups={ninjaCloaks="siegeninjacloakdrop",jumpPacks="siegejumppackdrop"},
     other={startingResources="startingMaps",playerIncome="incomeMaps",supply="supplyMaps"},
     nested={supply=true}}       -- further names in a map's entry that are not door times
-C.numbers={relevancyDistance="relevancyMaps",arcRangeOutsideSiege="arcRangeMaps",arcRangeInsideSiege="arcRangeInsideMaps"}
+C.numbers={relevancyDistance="relevancyMaps",arcRangeOutsideSiege="arcRangeMaps",arcRangeInsideSiege="arcRangeInsideMaps",shieldGeneratorRange="shieldRangeMaps"}
 SiegeXServerConfig=C
 local config=kSiegeConfig
 -- Both teams' limit in sg_Config.lua, for each by itself (TeamSupply.lua).
@@ -243,6 +243,7 @@ local sections={
 }
 local single={
     startingShieldGenerator={"startShieldGenerator",switch},
+    shieldGeneratorRange={"shieldGeneratorRange",number(3,40)},
     gorgeGroup={"gorgeGroup",switch},
     announcer={"announcer",announcer},
     relevancyDistance={"relevancyDistance",number(40,100)},
@@ -251,7 +252,7 @@ local single={
 }
 -- What a reload may change in a running round. The rest waits for the next one: an arena opens only at its start, the
 -- bots have built their front, and a door time moved now could open the doors at once.
-local live={botMarineExtraGates=true,announcer=true,arcRangeOutsideSiege=true,arcRangeMaps=true,arcRangeInsideSiege=true,arcRangeInsideMaps=true,arcRangeRooms=true,numbersGiven=true,gorgeGroup=true,commanderReturn=true,commanderReturnSeconds=true,preCombatShare=true,preCombatMin=true,preCombatMax=true,preCombatAFK=true,preCombatProtection=true,preCombatRespawn=true,preCombatEndBefore=true,devourDamage=true,devourAxe=true,devourAxeChance=true,
+local live={botMarineExtraGates=true,shieldGeneratorRange=true,shieldRangeMaps=true,announcer=true,arcRangeOutsideSiege=true,arcRangeMaps=true,arcRangeInsideSiege=true,arcRangeInsideMaps=true,arcRangeRooms=true,numbersGiven=true,gorgeGroup=true,commanderReturn=true,commanderReturnSeconds=true,preCombatShare=true,preCombatMin=true,preCombatMax=true,preCombatAFK=true,preCombatProtection=true,preCombatRespawn=true,preCombatEndBefore=true,devourDamage=true,devourAxe=true,devourAxeChance=true,
     botArcSiegeCount=true,botMarineFrontSentries=true,botMarineFrontPortals=true,botMarineFrontLab=true,botMarineFastLabs=true,botMarineLabsReady=true,botMarineJetpacksBefore=true,botMarineGuardShare=true,botMarineExosAfterFront=true,botAlienOpening=true,botAlienBuilders=true,botOnosHealth=true,botAlienAttackLead=true,botAlienHiveDefenders=true,botAlienFlank=true,botAlienFlankAfter=true,botLerkBiteAim=true,botLerkSpikeAim=true,botLerkFightHeight=true,botLerkShotgunRange=true,botDebug=true,botMarineLog=true}
 C.sections,C.single=sections,single       -- AdminSet.lua
 local labels={}
@@ -265,7 +266,7 @@ for _,field in pairs(C.spots) do own[field]=config[field] or {} end
 C.own=own                     -- AdminSet.lua
 local ownRanges={arcRangeMaps=config.arcRangeMaps or {},arcRangeInsideMaps=config.arcRangeInsideMaps or {}}
 local function defaults()
-    local out={serverPickups={},serverTimes={},startingMaps={},incomeMaps={},supplyMaps={},relevancyMaps={},arcRangeMaps={},arcRangeInsideMaps={},numbersGiven={}}
+    local out={serverPickups={},serverTimes={},startingMaps={},incomeMaps={},supplyMaps={},relevancyMaps={},arcRangeMaps={},arcRangeInsideMaps={},shieldRangeMaps={},numbersGiven={}}
     for field,list in pairs(ownRanges) do for map,range in pairs(list) do out[field][map]=range end end
     for field,value in pairs(own) do out[field]=value end
     for _,field in pairs(C.spots) do

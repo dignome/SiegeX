@@ -36,6 +36,8 @@ say("devour.mode axe"); assert c.devourAxe is True and data()["devour"] == {"mod
 out = say("preCombat.skip hollow"); assert data()["preCombat"]["skip"] == ["Hollow"] and "From the next round: preCombat.skip" in out[1] and list(c.preCombatSkip.values()) == [] and "is Hollow" in say("precombat.skip")[0]
 say("preCombat.skip none"); assert data()["preCombat"]["skip"] == [] and '"skip": [ ]' in g.files[F]
 out = say("relevancyDistance 50"); assert "next map change" in out[1] and "is 50" in say("relevancydistance")[0]
+out = say("shieldGeneratorRange 18"); assert "in use now" in " ".join(out).lower() and "is 18" in say("shieldgeneratorrange")[0], out; say("shieldGeneratorRange default"); assert "is 12" in say("shieldGeneratorRange")[0]
+out = say("map.shieldGeneratorRange 9"); assert data()["maps"]["sg_froyo"]["shieldGeneratorRange"] == 9 and "shieldGeneratorRange 9" in " ".join(say("map")), out; say("map.shieldGeneratorRange default"); assert "shieldGeneratorRange" not in str(data().get("maps"))
 out = say("map.arcRangeOutsideSiege 12"); assert "In use now" in out[1] and c.arcRangeMaps.sg_froyo == 12; say("map.arcRangeOutsideSiege default"); assert c.arcRangeMaps.sg_froyo is None; same("arcRangeOutsideSiege", "not set", "from 8 to 26")
 lua.execute("SiegeXPractice.room={}"); out = say("preCombat.enabled false"); assert c.preCombatEnabled is False and "In use now: preCombat.enabled" in out[1] and "Pre-combat ends now" in out[2], out
 out = say("preCombat.enabled default"); assert "next round" in out[1] and c.preCombatEnabled is False; g.SiegeXServerConfig.nextRound(g.rules); assert c.preCombatEnabled is True; lua.execute("SiegeXPractice.room=nil")

@@ -3,7 +3,7 @@ if Server and Whip and Whip.UpdateOrders then
     -- How far the nearest working Shield Generator is, if one is within its range.
     local function GetDistanceInside(point)
 
-        local range = 12
+        local range = SiegeShieldRange()
         local nearest
 
         for _, generator in ientitylist(Shared.GetEntitiesWithClassname("ShieldGenerator")) do
@@ -42,7 +42,7 @@ if Server and Whip and Whip.UpdateOrders then
                 end
 
                 -- (Outside the range it counts as standing on its edge, so the first step in is caught.)
-                self.siegeShieldDistance = inside or 12
+                self.siegeShieldDistance = inside or SiegeShieldRange()
 
             end)
 

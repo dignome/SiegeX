@@ -41,6 +41,8 @@ kSiegeConfig = {
     devourAxe = false,              -- true: SiegeX stomach, arms and axe for a devoured marine. false: TEH's own devour. "random": by chance. devour.mode in SiegeX.json
     devourAxeChance = 0.5,          -- with "random": how often it is the axe, 0 to 1. devour.axeChance in SiegeX.json
     startShieldGenerator = true,    -- a finished Shield Generator in the marine base each round
+    shieldGeneratorRange = 12,      -- metres it covers. shieldGeneratorRange in SiegeX.json, for all maps or one
+    shieldRangeMaps = { },
     -- Where they stand on a map, any number of them up to six. Not in the list: one beside the first Command Station.
     startShieldSpots =
     {

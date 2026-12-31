@@ -181,6 +181,12 @@ g, again, times, next_round = reloadable({}); assert times() == [240, 960, 1260]
 out = again({"arcRangeOutsideSiege": 20, "maps": {"my_map": {"arcRangeOutsideSiege": 12}}}); c = g.kSiegeConfig
 assert "In use now: arcRangeOutsideSiege, my_map.arcRangeOutsideSiege" in out and "From" not in out and c.arcRangeOutsideSiege == 20 and dict(c.arcRangeMaps) == {"my_map": 12}, out
 again({}); assert dict(c.arcRangeMaps) == {} and c.arcRangeOutsideSiege is False
+# The Shield Generator's range the same way.
+assert c.shieldGeneratorRange == 12 and made["example"]["shieldGeneratorRange"] == 12
+out = again({"shieldGeneratorRange": 20, "maps": {"my_map": {"shieldGeneratorRange": 7.5}}})
+assert "In use now: my_map.shieldGeneratorRange, shieldGeneratorRange" in out and "From" not in out and c.shieldGeneratorRange == 20 and dict(c.shieldRangeMaps) == {"my_map": 7.5}, out
+for bad in (2, 41, "12", True, [12]): assert "gnored" in again({"shieldGeneratorRange": bad, "maps": {"my_map": {"shieldGeneratorRange": bad}}}) and c.shieldGeneratorRange == 12 and dict(c.shieldRangeMaps) == {}, bad
+again({})
 # Ranges for single rooms: by name, at once, wrong ones not at all.
 out = again({"maps": {"my_map": {"arcRangeRooms": {"Marine Hall": 13, "server": 9}}}}); assert "In use now: my_map.arcRangeRooms" in out and "From" not in out and dict(c.arcRangeRooms.my_map) == {"Marine Hall": 13, "server": 9}, out
 g.SiegeXServerConfig.mapReady(); assert "Nothing changes" in again({"maps": {"my_map": {"arcRangeRooms": {"Marine Hall": 13, "server": 9}}}})
