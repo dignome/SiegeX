@@ -15,7 +15,7 @@
     "commanderReturn": { "enabled": true, "seconds": 30 },
     "jumpPackBoost": { "speed": 13, "lift": 7, "count": 3, "recharge": 12 },
     "ninjaCloak": { "duration": 30, "recharge": 15, "touchRange": 1.7, "limitWeapons": true },
-    "devour": { "mode": "normal", "axeChance": 0.5, "axeDamage": 75, "axeSelfDamage": 20 },
+    "devour": { "mode": "random", "axeChance": 0.33, "axeDamage": 75, "axeSelfDamage": 15 },
     "bots": { "arcs": 4, "frontSentries": 3, "frontPortals": 2, "frontLab": true, "fastLabs": true, "labsReady": 150, "jetpacksBefore": 30, "guardShare": 0.5, "exosAfterFront": true, "alienOpening": "saved", "onosHealth": 1, "hiveDefenders": 0.34, "alienBuilders": 0.5, "alienAttackLead": 120, "flankTunnel": true, "flankAfter": 120, "lerkBite": 40, "lerkSpikes": 46, "lerkHeight": 2.1, "lerkShotgun": 16, "log": 0 },
     "maps": {
       "sg_froyo": { "front": 4, "siege": 18, "suddenDeath": 20 },

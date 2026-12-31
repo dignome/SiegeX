@@ -140,7 +140,7 @@ run(False, "nil", 'assert(gun.sxNormal==true) kSiegeConfig.devourAxe=true assert
 
 run(False, '"random"', """-- By chance, for each marine anew.
 local function axes(chance) kSiegeConfig.devourAxeChance=chance local n=0 for i=1,4000 do gun:OnCreate() if not gun.sxNormal then n=n+1 end end return n end
-assert(axes(0)==0 and axes(1)==4000) local n=axes(.25) assert(n>850 and n<1150,n) n=axes(nil) assert(n>1850 and n<2150,n)""")
+assert(axes(0)==0 and axes(1)==4000) local n=axes(.25) assert(n>850 and n<1150,n) n=axes(nil) assert(n>1180 and n<1460,n)""")
 
 def chunks(path):
     data, at, out = path.read_bytes(), 4, {}

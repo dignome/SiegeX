@@ -256,20 +256,20 @@ How the Ninja Cloak works. These go inside "ninjaCloak": { }
 A marine swallowed by an Onos. These go inside "devour": { }
 
     Name      Default    Allowed        Meaning
-    mode      "normal"   "normal"       Siege2.0-TEH's own devour: he punches his way out.
+    mode      "random"   "normal"       Siege2.0-TEH's own devour: he punches his way out.
                          "axe"          He stands in SiegeX's stomach and chops his way out
                                         with his axe.
                          "random"       One or the other, by chance for each marine swallowed.
-    axeChance 0.5        0 to 1         Only for "random": how often it is the axe. 0.25 is
-                                        one time in four.
+    axeChance 0.33       0 to 1         Only for "random": how often it is the axe. 0.33 is
+                                        one time in three.
     axeDamage 75         1 to 1000      Damage per blow with the axe, before weapon
                                         upgrades. Without the axe a blow always does
                                         what Siege2.0-TEH sets, 30 at present.
-    axeSelfDamage 20     0 to 1000      Health each blow with the axe costs the marine
+    axeSelfDamage 15     0 to 1000      Health each blow with the axe costs the marine
                                         himself. 0: nothing. Without the axe it is
                                         what Siege2.0-TEH sets, 5 at present.
 
-    "devour": { "mode": "random", "axeChance": 0.25, "axeDamage": 75, "axeSelfDamage": 20 }
+    "devour": { "mode": "random", "axeChance": 0.25, "axeDamage": 75, "axeSelfDamage": 15 }
 
 An older file with "devourDamage" on its own still works.
 

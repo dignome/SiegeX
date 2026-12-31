@@ -25,7 +25,7 @@ def same(words, *parts):            # an answer that changes nothing
     was = g.files[F]; out = say(words); assert g.files[F] == was and all(p in " ".join(out) for p in parts), (words, out); return out
 same("", "bots.arcs 5", "general", "map"); same("bots", "arcs 4", "log 0"); same("general", "gorgeGroup true", "relevancyDistance not set"); same("times", "front not set"); same("map", "nothing of these for sg_froyo")
 assert all(len(l) <= 125 for w in ("bots", "preCombat", "startingResources") for l in say(w))
-same("bots.arcs", "is 4", "whole number from 1 to 6"); same("devour.mode", "is normal", "random"); same("preCombat.skip", "none", "Foundry, Hollow")
+same("bots.arcs", "is 4", "whole number from 1 to 6"); same("devour.mode", "is random", "normal"); same("preCombat.skip", "none", "Foundry, Hollow")
 # Set: checked, written, used, everything else in the file kept, the old file beside it.
 before = g.files[F]; out = say("bots.arcs 5"); want = json.loads(shipped); want["bots"] = {"arcs": 5}
 assert data() == want and g.files[K] == before and c.botArcSiegeCount == 5 and "bots.arcs set to 5, was 4" in out[0] and "In use now: bots.arcs" in out[1], out

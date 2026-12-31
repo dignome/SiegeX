@@ -38,8 +38,8 @@ kSiegeConfig = {
     {
         sg_froyo = 1200,            -- the map has it at the same moment as its siege doors (18:00 with TEH)
     },
-    devourAxe = false,              -- true: SiegeX stomach, arms and axe for a devoured marine. false: TEH's own devour. "random": by chance. devour.mode in SiegeX.json
-    devourAxeChance = 0.5,          -- with "random": how often it is the axe, 0 to 1. devour.axeChance in SiegeX.json
+    devourAxe = "random",           -- true: SiegeX stomach, arms and axe for a devoured marine. false: TEH's own devour. "random": by chance. devour.mode in SiegeX.json
+    devourAxeChance = 0.33,         -- with "random": how often it is the axe, 0 to 1. devour.axeChance in SiegeX.json
     startShieldGenerator = true,    -- a finished Shield Generator in the marine base each round
     shieldGeneratorRange = 12,      -- metres it covers. shieldGeneratorRange in SiegeX.json, for all maps or one
     shieldRangeMaps = { },
@@ -63,7 +63,7 @@ kSiegeConfig = {
         sg_bumrush = { { -65.4, -3.26, -54 }, { -41.2, -3.26, -64.5 } },
     },
     devourDamage = 75,              -- damage per blow with the axe, before weapon upgrades (nil: TEH's own, as without the axe). devour.axeDamage in SiegeX.json
-    devourSelfDamage = 20,          -- health each blow with the axe costs the marine himself (nil: TEH's own, 5). devour.axeSelfDamage in SiegeX.json
+    devourSelfDamage = 15,          -- health each blow with the axe costs the marine himself (nil: TEH's own, 5). devour.axeSelfDamage in SiegeX.json
     devourRescue = true,            -- a marine who counts as swallowed with no Onos is made a marine again (siegex/DevourRescue.lua)
     truce = true,
     truceInWarmup = false,

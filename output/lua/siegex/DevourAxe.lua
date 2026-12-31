@@ -3,7 +3,7 @@
 -- TEH's stomach view model still runs, unseen, and its animation still deals every blow. So strike
 -- rate and who can be swallowed stay TEH's. The damage of a blow with the axe is devourDamage in sg_Config.lua,
 -- and what it costs him himself is devourSelfDamage. Everything here is drawn for the marine himself.
--- Only with "devour": { "mode": "axe" } in SiegeX.json, or by chance with "random". In mode normal, the default, TEH's own devour stays as it is. Each swallowed
+-- Only with "devour": { "mode": "axe" } in SiegeX.json, or by chance with "random", the default. In mode normal TEH's own devour stays as it is. Each swallowed
 -- marine keeps the mode he was swallowed with.
 Script.Load("lua/sg_Config.lua")
 if not DevouredViewModel then return end
@@ -11,7 +11,7 @@ if not DevouredViewModel then return end
 -- The choice is the server's, made anew for every marine swallowed, so it goes to the clients with the weapon.
 local function withAxe()
     local mode = kSiegeConfig.devourAxe
-    if mode == "random" then return math.random() < (tonumber(kSiegeConfig.devourAxeChance) or 0.5) end
+    if mode == "random" then return math.random() < (tonumber(kSiegeConfig.devourAxeChance) or 0.33) end
     return mode and true or false
 end
 local create = DevouredViewModel.OnCreate

@@ -98,8 +98,8 @@ for raw in ('{ "devourDamage": 30', "", "null", "3"): c, log, g = server(raw=raw
 c, _, _ = server({"preCombat": {"maxPlayers": 1}}); assert (c.preCombatMin, c.preCombatMax) == (1, 1)
 c, _, _ = server({"preCombat": {"minPlayers": 14}}); assert (c.preCombatMin, c.preCombatMax) == (14, 14)
 # Devour: normal and 50 by default, the old name of the damage still counts, the group goes before it.
-for data, want in (({}, (False, 75)), ({"devour": {"mode": "axe"}}, (True, 75)), ({"devour": {"mode": "normal", "axeDamage": 40}}, (False, 40)), ({"devourDamage": 31}, (False, 31)), ({"devour": {"mode": "random"}}, ("random", 75)),
-                   ({"devourDamage": 31, "devour": {"mode": "axe"}}, (True, 31)), ({"devourDamage": 31, "devour": {"axeDamage": 60}}, (False, 60))):
+for data, want in (({}, ("random", 75)), ({"devour": {"mode": "axe"}}, (True, 75)), ({"devour": {"mode": "normal", "axeDamage": 40}}, (False, 40)), ({"devourDamage": 31}, ("random", 31)), ({"devour": {"mode": "random"}}, ("random", 75)),
+                   ({"devourDamage": 31, "devour": {"mode": "axe"}}, (True, 31)), ({"devourDamage": 31, "devour": {"axeDamage": 60}}, ("random", 60))):
     c, log, _ = server(data); assert (c.devourAxe, c.devourDamage) == want and "gnored" not in log(), (data, log())
 # Positions, at eye height or on the floor, over SiegeX's own, on this map and on others.
 c, log, g = server({"maps": {"my_map": {"marineFront": [1, 1.6, 2], "alienFront": [3, 0, 4], "arcSpot": [5, 9, 6, 10], "arcRoute": [[7, 1, 8], [9, 0, 9]], "front": 4},
