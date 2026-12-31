@@ -171,12 +171,12 @@ In the server console, without Shine: `sx_set bots.arcs 5`, `sx_reload` and `sx_
 
 This is a server with SiegeX and Siege2.0-TEH, and the 18 siege maps known to work with SiegeX. The two files below do the same: use one of them, or copy the lines you want into your own.
 
-The `mods` list at the top is loaded on every map:
+The `mods` list at the top is loaded on every map (example is for TEH server operator):
 
 | Mod | Workshop number | Mod ID |
 |---|---|---|
 | NSL badges | 2899635443 | acd4ecf3 |
-| Siege2.0-TEH, optional | 3829798851 | e44617c3 |
+| Siege2.0-TEH | 3829798851 | e44617c3 |
 | Shine Administration with extra plugins, for TEH servers | 3737055618 | debef182 |
 | Roll the dice for TEH, a Shine plugin | 3799270735 | e274454f |
 | **SiegeX** | 3861831829 | e62ee095 |
