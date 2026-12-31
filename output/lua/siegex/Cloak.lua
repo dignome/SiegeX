@@ -1,5 +1,85 @@
 -- SiegeX map-only cloak. The device uses slot 4 and has no purchase path.
 local kA = {}
+
+-- What a server may set: ninjaCloak in SiegeX.json, for all maps or one. The server alone decides with these. A marine's
+-- own game needs the two times for the bars on the device, and gets them through the game info entity.
+local kSet = {
+    duration = { "ninjaDuration", 30, "NinjaDuration" },        -- seconds the cloak lasts
+    recharge = { "ninjaRecharge", 15, "NinjaRecharge" },        -- seconds after its end before it works again
+    touchRange = { "ninjaTouchRange", 1.7 },                    -- metres: an alien or Drifter this near ends it
+    limitWeapons = { "ninjaLimitWeapons", true }                -- see "What goes with the device" below
+}
+function SiegeNinjaSetting(name)
+
+    local entry = kSet[name]
+    if Server then
+        local map = (kSiegeConfig.ninjaMaps or { })[Shared.GetMapName()]
+        local value = map and map[name]
+        if value == nil then value = kSiegeConfig[entry[1]] end
+        if value == nil then value = entry[2] end
+        return value
+    end
+
+    local info = GetGameInfoEntity and GetGameInfoEntity()
+    local value = info and entry[3] and info[entry[3]] or 0
+    return value > 0 and value or entry[2]
+
+end
+
+if Server then
+
+    local nextTell = 0
+    Event.Hook("UpdateServer", function()
+
+        local now = Shared.GetTime()
+        if now < nextTell and nextTell - now <= 1 then return end
+        nextTell = now + 1
+
+        local info = GetGameInfoEntity and GetGameInfoEntity()
+        if not info then return end
+        for name, entry in pairs(kSet) do
+            local value = entry[3] and math.floor(SiegeNinjaSetting(name) * 10 + 0.5) / 10
+            if value and info[entry[3]] ~= value then info[entry[3]] = value end
+        end
+
+    end)
+
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- What goes with the device (limitWeapons, server only)
+-- ---------------------------------------------------------------------------------------------
+
+-- By map name. The starting weapons of the game and of TEH, the welder and the hand grenades. builder and combatbuilder are what a
+-- marine builds with.
+local kAllowedWeapons = { rifle = true, SubMachineGun = true, LightMachineGun = true, pistol = true, revolver = true,
+                          axe = true, knife = true, welder = true, ninjacloak = true, builder = true, combatbuilder = true,
+                          clustergrenade = true, gasgrenade = true, pulsegrenade = true, gravgrenade = true }
+-- What he can buy with the device on him.
+local kAllowedBuys = { "NinjaCloak", "Jetpack", "Rifle", "SubMachineGun", "LightMachineGun", "LightMachineGunAcquire",
+                       "Pistol", "Revolver", "Axe", "Knife", "Welder", "CombatBuilder", "ClusterGrenade", "GasGrenade", "PulseGrenade", "GravGrenade" }
+
+local function CanBuyWithDevice(techId)
+    for _, name in ipairs(kAllowedBuys) do
+        if techId ~= nil and techId == rawget(kTechId, name) then return true end
+    end
+    return false
+end
+
+-- Is this marine held to it now? Not in pre-combat, where the arena hands out the gear, and not inside an Onos.
+local function GetIsLimited(player)
+    return Server ~= nil and SiegeNinjaSetting("limitWeapons") == true and player:GetIsAlive() and SiegeNinjaHasDevice(player)
+        and not player:isa("DevouredPlayer") and not (SiegeXPractice and SiegeXPractice.inside and SiegeXPractice.inside(player))
+end
+
+local function TellLimit(player, text)
+
+    local now = Shared.GetTime()
+    if now < (player.siegeNinjaNextWord or 0) then return end
+    player.siegeNinjaNextWord = now + 4
+    Server.SendNetworkMessage(player, "Chat", BuildChatMessage(false, "Ninja Cloak", -1, kTeam1Index, kMarineTeamType, text), true)
+
+end
 class 'NinjaCloak' (Welder)
 
 NinjaCloak.kMapName = "ninjacloak"
@@ -53,8 +133,11 @@ if MarineActionFinderMixin and MarineActionFinderMixin.FindNearbyAutoPickupWeapo
 
     gSiegeNinjaAutoPickupWrapped = true        -- (not a field of the mixin: those are copied into entities)
 
-    local stockFind = MarineActionFinderMixin.FindNearbyAutoPickupWeapon
-    function MarineActionFinderMixin:FindNearbyAutoPickupWeapon()
+    local function WrapSearch(class)
+
+    local stockFind = class and class.FindNearbyAutoPickupWeapon
+    if not stockFind then return end
+    function class:FindNearbyAutoPickupWeapon()
 
         autoSearch = autoSearch + 1
         local ok, weapon = pcall(stockFind, self)
@@ -69,8 +152,34 @@ if MarineActionFinderMixin and MarineActionFinderMixin.FindNearbyAutoPickupWeapo
             return nil
         end
 
+        -- Nor is one that does not go with the device: it would only be put down again.
+        if weapon and not kAllowedWeapons[weapon:GetMapName()] and GetIsLimited(self) then
+            return nil
+        end
+
         return weapon
 
+    end
+    end
+
+    -- TEH gives the Marine a search of his own, which comes before the mixin's.
+    WrapSearch(MarineActionFinderMixin)
+    WrapSearch(Marine)
+    WrapSearch(JetpackMarine)
+
+    -- Taking one with the use key.
+    local stockNearby = MarineActionFinderMixin.GetNearbyPickupableWeapon
+    if Server and stockNearby then
+        function MarineActionFinderMixin:GetNearbyPickupableWeapon()
+
+            local weapon = stockNearby(self)
+            if weapon and not kAllowedWeapons[weapon:GetMapName()] and GetIsLimited(self) then
+                TellLimit(self, "Drop the cloak first to pick that weapon up.")
+                return nil
+            end
+            return weapon
+
+        end
     end
 
 end
@@ -178,7 +287,7 @@ if Server then
 
         -- The recharge counts from the moment the cloak is off.
         if player.siegeNinjaOn then
-            player.siegeCloakReadyAt = math.max(player.siegeCloakUntil or now, now) + (tonumber(kA.ninjaRecharge) or 15)
+            player.siegeCloakReadyAt = math.max(player.siegeCloakUntil or now, now) + SiegeNinjaSetting("recharge")
         end
 
         player.siegeNinjaOn = false
@@ -201,13 +310,13 @@ if Server then
             return false
         end
 
-        local time = tonumber(kA.ninjaTime) or 30
+        local time = SiegeNinjaSetting("duration")
 
         player.siegeNinjaOn = true
         player.siegeNinjaFireHeld = true
         player.siegeNinjaFrom = now
         player.siegeCloakUntil = now + time
-        player.siegeCloakReadyAt = now + time + (tonumber(kA.ninjaRecharge) or 15)
+        player.siegeCloakReadyAt = now + time + SiegeNinjaSetting("recharge")
 
         -- Out of the alien team's sight, and off their map at once.
         player.sxPreviousVisibility = player.OverrideCheckVisibilty
@@ -227,18 +336,66 @@ if Server then
 
     end
 
+    -- What does not go with the device is put down, or lost if it cannot be put down. A main weapon, a pistol or an axe
+    -- comes in the place of one that went: his own starting one, if it may stay.
+    local kSlots = { { "primaryRespawn", "rifle" }, { "secondaryRespawn", "pistol" }, { "meleeRespawn", "axe" } }
+
+    local function StripWeapons(player)
+
+        local emptied, active = { }, nil
+
+        for i = player:GetNumChildren() - 1, 0, -1 do
+
+            local child = player:GetChildAtIndex(i)
+            if child and child:isa("Weapon") and child.GetMapName and not kAllowedWeapons[child:GetMapName()] then
+
+                local slot = child:GetHUDSlot()
+                emptied[slot] = child.GetReplacementWeaponMapName and child:GetReplacementWeaponMapName() or true
+                if child == player:GetActiveWeapon() then active = slot end
+
+                if not player:Drop(child, true, true) then
+                    player:RemoveWeapon(child)
+                    DestroyEntity(child)
+                end
+
+            end
+
+        end
+
+        if not next(emptied) then return end
+
+        for slot, names in ipairs(kSlots) do
+            if emptied[slot] and not player:GetWeaponInHUDSlot(slot) then
+                local name = kAllowedWeapons[emptied[slot]] and emptied[slot] or player[names[1]]
+                player:GiveItem(kAllowedWeapons[name or ""] and name or names[2], active == slot)
+            end
+        end
+
+        TellLimit(player, "Only a rifle, pistol, axe, welder and hand grenades go with it. Your other weapons were put down. Drop the cloak to carry them again.")
+
+    end
+
+    local function UpdateLimit(player)
+
+        local now = Shared.GetTime()
+        if now < (player.siegeNinjaNextStrip or 0) then return end
+        player.siegeNinjaNextStrip = now + 0.5
+        if GetIsLimited(player) then StripWeapons(player) end
+
+    end
+
     local function GetIsTouched(player)
 
         local origin = player:GetOrigin() + Vector(0, 0.8, 0)
         local enemyTeam = GetEnemyTeamNumber(player:GetTeamNumber())
 
-        for _, alien in ipairs(GetEntitiesForTeamWithinRange("Player", enemyTeam, origin, tonumber(kA.ninjaTouchPlayer) or 1.7)) do
+        for _, alien in ipairs(GetEntitiesForTeamWithinRange("Player", enemyTeam, origin, SiegeNinjaSetting("touchRange"))) do
             if alien:GetIsAlive() then
                 return "an alien touched you"
             end
         end
 
-        if #GetEntitiesForTeamWithinRange("Drifter", enemyTeam, origin, tonumber(kA.ninjaTouchDrifter) or 1.7) > 0 then
+        if #GetEntitiesForTeamWithinRange("Drifter", enemyTeam, origin, SiegeNinjaSetting("touchRange")) > 0 then
             return "a Drifter touched you"
         end
 
@@ -335,7 +492,42 @@ if Server then
 
             end
 
+            if not inside and Shared.GetTime() >= (self.siegeNinjaNextStrip or 0) then
+
+                inside = true
+                local ok, err = pcall(UpdateLimit, self)
+                inside = false
+
+                if not ok and not self.siegeNinjaErrorTold then
+                    self.siegeNinjaErrorTold = true
+                    Shared.Message("Siege ninja cloak: weapon limit failed: " .. tostring(err))
+                end
+
+            end
+
             return stock(self, input)
+
+        end
+
+    end
+
+    -- Buying, at the Armory and the Prototype Lab, and an exosuit in the standard game's own menu.
+    local function WrapBuy(class)
+
+        for _, name in ipairs({ "AttemptToBuy", "ProcessExoModularBuyAction" }) do
+
+            local stock = class and class[name]
+            if stock then
+                class[name] = function(self, what, ...)
+
+                    if not (name == "AttemptToBuy" and CanBuyWithDevice(what and what[1])) and GetIsLimited(self) then
+                        TellLimit(self, "Drop the cloak first to buy that.")
+                        return false
+                    end
+                    return stock(self, what, ...)
+
+                end
+            end
 
         end
 
@@ -345,6 +537,8 @@ if Server then
 
         WrapMove(Marine)
         WrapMove(JetpackMarine)
+        WrapBuy(Marine)
+        WrapBuy(JetpackMarine)
 
     end
 
@@ -793,9 +987,9 @@ if Client then
                 if model then
                     local charge = 1
                     if SiegeNinja.left > 0 then
-                        charge = SiegeNinja.left / (tonumber(kA.ninjaTime) or 30)
+                        charge = SiegeNinja.left / SiegeNinjaSetting("duration")
                     elseif SiegeNinja.wait > 0 then
-                        charge = 1 - SiegeNinja.wait / (tonumber(kA.ninjaRecharge) or 15)
+                        charge = 1 - SiegeNinja.wait / SiegeNinjaSetting("recharge")
                     end
                     model:SetMaterialParameter("charge", Clamp(charge, 0, 1))
                     model:SetMaterialParameter("ready", (SiegeNinja.left > 0 or SiegeNinja.wait <= 0) and 1 or 0)

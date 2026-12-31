@@ -43,6 +43,18 @@ kSiegeConfig = {
     startShieldGenerator = true,    -- a finished Shield Generator in the marine base each round
     shieldGeneratorRange = 12,      -- metres it covers. shieldGeneratorRange in SiegeX.json, for all maps or one
     shieldRangeMaps = { },
+    -- The jump pack's boost (siegex/JumpPack.lua). jumpPackBoost in SiegeX.json, for all maps or one.
+    jumpPackSpeed = 13,             -- metres a second forward
+    jumpPackLift = 7,               -- metres a second upward
+    jumpPackCount = 3,              -- boosts in a full pack
+    jumpPackRecharge = 12,          -- seconds from empty to full
+    jumpPackMaps = { },
+    -- The Ninja Cloak (siegex/Cloak.lua). ninjaCloak in SiegeX.json, for all maps or one.
+    ninjaDuration = 30,             -- seconds the cloak lasts
+    ninjaRecharge = 15,             -- seconds after its end before it works again
+    ninjaTouchRange = 1.7,          -- metres: an alien or Drifter this near ends it
+    ninjaLimitWeapons = true,       -- who carries it has only a starting weapon, pistol, axe, welder and hand grenades
+    ninjaMaps = { },
     -- Where they stand on a map, any number of them up to six. Not in the list: one beside the first Command Station.
     startShieldSpots =
     {

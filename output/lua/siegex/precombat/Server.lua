@@ -374,7 +374,7 @@ local function save(p)
         hives={p.oneHive,p.twoHives,p.threeHives,p.fourHives},
         energy=p.GetEnergy and p:GetEnergy(),upgrades=p.GetUpgrades and p:GetUpgrades() or {},
         proto=p.GetPrototypeUpgradeList and p:GetPrototypeUpgradeList() or {},
-        traits={},form="Skulk",weapons={},pack=p.siegeJumpPack,
+        traits={},form="Skulk",weapons={},cloakReady=p.siegeCloakReadyAt,pack=p.siegeJumpPack,
         fuel=p.siegeJumpEnergy,exhausted=p.siegeJumpExhausted}
     if s.pack and SiegeJumpPackTake then SiegeJumpPackTake(p) end
     if p:isa("Exo") then
@@ -527,6 +527,8 @@ local function leave(client,s,aside)
                 end
             end
         end
+        -- The Ninja Cloak comes back with his weapons, and goes on recharging as if he had not been away.
+        if s.cloakReady then p.siegeCloakReadyAt=s.cloakReady end
         if s.pack and SiegeJumpPackGive then
             SiegeJumpPackGive(p)
             p.siegeJumpEnergy,p.siegeJumpExhausted=s.fuel,s.exhausted

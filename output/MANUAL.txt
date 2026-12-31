@@ -214,6 +214,37 @@ An empty commander's chair. These go inside "commanderReturn": { }
     scans, beacons, places sentries and runs the ARCs. The bot needs a free player slot and leaves at
     the end of the round.
 
+How a jump pack boosts. These go inside "jumpPackBoost": { }
+
+    speed     13         6 to 20        Metres a second forward. A marine runs at about 6.
+    lift      7          3 to 12        Metres a second upward. 7 is about 1 m high, 10 about 2 m.
+    count     3          1 to 10        Boosts in a full pack.
+    recharge  12         1 to 60        Seconds from empty to full. It starts 1.5 seconds after the
+                                        last boost, and an emptied pack fills up before it works again.
+
+    "jumpPackBoost": { "speed": 15, "count": 4 }
+
+    For all jump packs, those in pre-combat too. Where they lie is in "jumpPacks", see section 4. The
+    maps with jump packs were made for 13 and 7: with more, marines may get to places they should
+    not. A map that brings its own jump pack code keeps its own values.
+
+How the Ninja Cloak works. These go inside "ninjaCloak": { }
+
+    duration      30     5 to 120      Seconds the cloak lasts.
+    recharge      15     0 to 300      Seconds after its end before it can be used again.
+    touchRange    1.7    0.5 to 5      An alien or a Drifter within so many metres ends it. For a
+                                       Cyst it is always 1.3.
+    limitWeapons  true   true, false   true: who carries the device has only a rifle, a pistol, an
+                                       axe, a welder and hand grenades, cloaked or not. With
+                                       Siege2.0-TEH the Submachine Gun, Light Machine Gun, Revolver
+                                       and Knife may stay too. Other weapons are put down when he takes it, and he can
+                                       buy or pick up nothing else but a Jetpack until he drops
+                                       the device. Not in pre-combat. false: no limit.
+
+    "ninjaCloak": { "duration": 20, "limitWeapons": false }
+
+    Where the devices lie is in "ninjaCloaks", with an s, see section 4.
+
 A marine swallowed by an Onos. These go inside "devour": { }
 
     Name      Default    Allowed        Meaning
@@ -359,6 +390,8 @@ Starting resources
                                before those in section 3.
     playerIncome        { }    The same for what players earn.
     supply              { }    The same for the supply of each team.
+    jumpPackBoost       { }    The same for the boost of the jump packs.
+    ninjaCloak          { }    The same for how the Ninja Cloak works.
 
 View distance
 
@@ -585,7 +618,7 @@ Commands in the server console:
     sx_bot <name>        Follow one bot. sx_bot alone stops it.
 
 sx_reload uses these at once: the pre-combat limits, afkSeconds, protectionSeconds,
-respawnSeconds, endBeforeFront, turning pre-combat off, announcer, gorgeGroup, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, arcRangeRooms, phaseGates and everything in "commanderReturn", "devour" and "bots". A marine already swallowed keeps his mode. The rest waits for
+respawnSeconds, endBeforeFront, turning pre-combat off, announcer, gorgeGroup, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, arcRangeRooms, phaseGates and everything in "commanderReturn", "jumpPackBoost", "ninjaCloak", "devour" and "bots". A marine already swallowed keeps his mode. The rest waits for
 the next round: door times, bot positions, siegeRooms, siegeRooms2, pickups, turning pre-combat on, the arenas to
 skip, startingShieldGenerator, shieldGenerators, startingResources, playerIncome and supply. relevancyDistance waits for the
 next map change. The server log says what is in use now and what follows.
@@ -658,7 +691,7 @@ The names are those of sections 3 and 4. Capital letters do not matter here, and
 left out when only one group has the name. With Shine's chatbox names are suggested while you type,
 three at a time: !sxset arc offers bots.arcs. The up and down arrow keys take one. "map" works for the
 door times, relevancyDistance, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, startingResources,
-playerIncome and supply, and for the places and rooms above. Those always mean the map being
+playerIncome, supply, jumpPackBoost and ninjaCloak, and for the places and rooms above. Those always mean the map being
 played, and a room the map does not have is refused. Pickups are placed with !sxspawn (section 4).
 A wrong value changes nothing. A right one is written into SiegeX.json and used as
 after sx_reload, so other changes made in the file by hand come into use with it. The answer says

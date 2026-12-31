@@ -1,7 +1,7 @@
 -- Only pickup state is replicated. No upgrade, tech or buy-menu entries.
 local fields = {
     siegeJumpPack = "boolean",
-    siegeJumpEnergy = "float (0 to 1 by 0.01)",
+    siegeJumpEnergy = "float (0 to 1 by 0.001)",
     siegeJumpEnergyAt = "time",
     siegeJumpExhausted = "boolean",
     siegeJumpHitAt = "time",

@@ -9,7 +9,7 @@ local kFile="config://siegex/SiegeX.json"
 local kDefaultFile="SiegeX.default.json"          -- beside MANUAL.txt. Copied to the config folder when there is no SiegeX.json
 local C={maps={},spots={marineFront="botMarineFrontSpot",alienFront="botAlienFrontSpot",arcSpot="botArcSiegeSpot",arcRoute="botArcSiegeVia",siegeRooms="siegeRoomMaps",siegeRooms2="siegeRoom2Maps",shieldGenerators="startShieldSpots",arcRangeRooms="arcRangeRooms",phaseGates="botMarineExtraGates"},
     pickups={ninjaCloaks="siegeninjacloakdrop",jumpPacks="siegejumppackdrop"},
-    other={startingResources="startingMaps",playerIncome="incomeMaps",supply="supplyMaps"},
+    other={startingResources="startingMaps",playerIncome="incomeMaps",supply="supplyMaps",jumpPackBoost="jumpPackMaps",ninjaCloak="ninjaMaps"},
     nested={supply=true}}       -- further names in a map's entry that are not door times
 C.numbers={relevancyDistance="relevancyMaps",arcRangeOutsideSiege="arcRangeMaps",arcRangeInsideSiege="arcRangeInsideMaps",shieldGeneratorRange="shieldRangeMaps"}
 SiegeXServerConfig=C
@@ -212,6 +212,18 @@ local sections={
         enabled={"commanderReturn",switch},
         seconds={"commanderReturnSeconds",number(5,600)},
     },
+    jumpPackBoost={
+        speed={"jumpPackSpeed",number(6,20)},
+        lift={"jumpPackLift",number(3,12)},
+        count={"jumpPackCount",number(1,10,true)},
+        recharge={"jumpPackRecharge",number(1,60)},
+    },
+    ninjaCloak={
+        duration={"ninjaDuration",number(5,120)},
+        recharge={"ninjaRecharge",number(0,300)},
+        touchRange={"ninjaTouchRange",number(.5,5)},
+        limitWeapons={"ninjaLimitWeapons",switch},
+    },
     devour={
         mode={"devourAxe",devourMode},
         axeChance={"devourAxeChance",number(0,1)},
@@ -252,7 +264,7 @@ local single={
 }
 -- What a reload may change in a running round. The rest waits for the next one: an arena opens only at its start, the
 -- bots have built their front, and a door time moved now could open the doors at once.
-local live={botMarineExtraGates=true,shieldGeneratorRange=true,shieldRangeMaps=true,announcer=true,arcRangeOutsideSiege=true,arcRangeMaps=true,arcRangeInsideSiege=true,arcRangeInsideMaps=true,arcRangeRooms=true,numbersGiven=true,gorgeGroup=true,commanderReturn=true,commanderReturnSeconds=true,preCombatShare=true,preCombatMin=true,preCombatMax=true,preCombatAFK=true,preCombatProtection=true,preCombatRespawn=true,preCombatEndBefore=true,devourDamage=true,devourAxe=true,devourAxeChance=true,
+local live={botMarineExtraGates=true,shieldGeneratorRange=true,shieldRangeMaps=true,jumpPackSpeed=true,jumpPackLift=true,jumpPackCount=true,jumpPackRecharge=true,jumpPackMaps=true,ninjaDuration=true,ninjaRecharge=true,ninjaTouchRange=true,ninjaLimitWeapons=true,ninjaMaps=true,announcer=true,arcRangeOutsideSiege=true,arcRangeMaps=true,arcRangeInsideSiege=true,arcRangeInsideMaps=true,arcRangeRooms=true,numbersGiven=true,gorgeGroup=true,commanderReturn=true,commanderReturnSeconds=true,preCombatShare=true,preCombatMin=true,preCombatMax=true,preCombatAFK=true,preCombatProtection=true,preCombatRespawn=true,preCombatEndBefore=true,devourDamage=true,devourAxe=true,devourAxeChance=true,
     botArcSiegeCount=true,botMarineFrontSentries=true,botMarineFrontPortals=true,botMarineFrontLab=true,botMarineFastLabs=true,botMarineLabsReady=true,botMarineJetpacksBefore=true,botMarineGuardShare=true,botMarineExosAfterFront=true,botAlienOpening=true,botAlienBuilders=true,botOnosHealth=true,botAlienAttackLead=true,botAlienHiveDefenders=true,botAlienFlank=true,botAlienFlankAfter=true,botLerkBiteAim=true,botLerkSpikeAim=true,botLerkFightHeight=true,botLerkShotgunRange=true,botDebug=true,botMarineLog=true}
 C.sections,C.single=sections,single       -- AdminSet.lua
 local labels={}
@@ -266,7 +278,7 @@ for _,field in pairs(C.spots) do own[field]=config[field] or {} end
 C.own=own                     -- AdminSet.lua
 local ownRanges={arcRangeMaps=config.arcRangeMaps or {},arcRangeInsideMaps=config.arcRangeInsideMaps or {}}
 local function defaults()
-    local out={serverPickups={},serverTimes={},startingMaps={},incomeMaps={},supplyMaps={},relevancyMaps={},arcRangeMaps={},arcRangeInsideMaps={},shieldRangeMaps={},numbersGiven={}}
+    local out={serverPickups={},serverTimes={},startingMaps={},incomeMaps={},supplyMaps={},relevancyMaps={},arcRangeMaps={},arcRangeInsideMaps={},shieldRangeMaps={},jumpPackMaps={},ninjaMaps={},numbersGiven={}}
     for field,list in pairs(ownRanges) do for map,range in pairs(list) do out[field][map]=range end end
     for field,value in pairs(own) do out[field]=value end
     for _,field in pairs(C.spots) do
@@ -408,13 +420,15 @@ function C.reload()
     local function rest(entry)
         if type(entry)~="table" then return entry end
         local out={}
-        for name,value in pairs(entry) do if not C.numbers[name] and name~="arcRangeRooms" and name~="phaseGates" then out[name]=value end end
+        for name,value in pairs(entry) do if not C.numbers[name] and name~="arcRangeRooms" and name~="phaseGates" and name~="jumpPackBoost" and name~="ninjaCloak" then out[name]=value end end
         return next(out) and out or nil
     end
     for name,field in pairs(C.numbers) do
         if not same((config[field] or {})[map],values[field][map]) then table.insert(live[field] and now or change,map.."."..name) end
     end
     if not same((config.arcRangeRooms or {})[map],values.arcRangeRooms[map]) then table.insert(now,map..".arcRangeRooms") end
+    if not same((config.jumpPackMaps or {})[map],values.jumpPackMaps[map]) then table.insert(now,map..".jumpPackBoost") end
+    if not same((config.ninjaMaps or {})[map],values.ninjaMaps[map]) then table.insert(now,map..".ninjaCloak") end
     if not same((config.botMarineExtraGates or {})[map],values.botMarineExtraGates[map]) then table.insert(now,map..".phaseGates") end
     if not same(config.serverTimes,values.serverTimes) then table.insert(later,"times") end
     if not same(rest(C.maps[map]),rest(maps[map])) then table.insert(later,map) end
@@ -583,6 +597,7 @@ function C.mapReady()
             say(map..": "..name..": "..(#rooms>0 and table.concat(rooms,", ") or "none"))
         end
     end
+    if SiegeXRefillPacks==false and (config.jumpPackMaps or {})[map] then say(map.." brings its own jump pack code, jumpPackBoost is ignored") end
     if SiegeXServerPickups then
         local list,count={},{ninjaCloaks=0,jumpPacks=0}
         for _,new in ipairs(config.serverPickups and config.serverPickups[map] or {}) do

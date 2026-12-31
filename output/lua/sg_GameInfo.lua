@@ -17,6 +17,12 @@ local networkVarsExt =
     ArcRangeInside = "float (0 to 30 by 0.1)",      -- the same, in the siege rooms
     ArcRangeRooms = "string (256)",                 -- single rooms with a range of their own, "13 Marine Hall" in each line
     ShieldRange = "float (0 to 40 by 0.1)",         -- siegex/defenses/ShieldGenerator.lua. 0: not told yet
+    JumpPackSpeed = "float (0 to 30 by 0.1)",       -- siegex/JumpPack.lua. 0: not told yet
+    JumpPackLift = "float (0 to 20 by 0.1)",
+    JumpPackCount = "integer (0 to 15)",
+    JumpPackRecharge = "float (0 to 60 by 0.1)",
+    NinjaDuration = "float (0 to 120 by 0.1)",      -- siegex/Cloak.lua, for the bars on the device. 0: not told yet
+    NinjaRecharge = "float (0 to 300 by 0.1)",
     SiegeRooms = "string (256)"                    -- siegex/SiegeRooms.lua. The map's own list of siege rooms
 }
 

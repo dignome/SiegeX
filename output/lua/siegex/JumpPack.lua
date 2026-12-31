@@ -63,6 +63,54 @@ local function Setting(name, default)
     return value
 end
 
+-- What a server may set: jumpPackBoost in SiegeX.json, for all maps or one. The marine's own game works out the boost
+-- too, so the server tells the clients through the game info entity.
+local kBoost = {
+    speed = { "jumpPackSpeed", "JumpPackSpeed", 13 },               -- metres a second forward
+    lift = { "jumpPackLift", "JumpPackLift", 7 },                   -- metres a second upward
+    count = { "jumpPackCount", "JumpPackCount", 3 },                -- boosts in a full pack
+    recharge = { "jumpPackRecharge", "JumpPackRecharge", 12 }       -- seconds from empty to full
+}
+function SiegeJumpPackBoost(name)
+
+    local entry = kBoost[name]
+    if Server then
+        local map = (kSiegeConfig.jumpPackMaps or { })[Shared.GetMapName()]
+        local value = tonumber(map and map[name] or kSiegeConfig[entry[1]]) or entry[3]
+        return math.floor(value * 10 + 0.5) / 10        -- as exact as the clients get it
+    end
+
+    local info = GetGameInfoEntity and GetGameInfoEntity()
+    local value = info and info[entry[2]] or 0
+    return value > 0 and value or entry[3]
+
+end
+
+if Server then
+
+    local nextTell = 0
+    Event.Hook("UpdateServer", function()
+
+        local now = Shared.GetTime()
+        if now < nextTell and nextTell - now <= 1 then return end
+        nextTell = now + 1
+
+        local info = GetGameInfoEntity and GetGameInfoEntity()
+        if not info then return end
+        for name, entry in pairs(kBoost) do
+            local value = SiegeJumpPackBoost(name)
+            if info[entry[2]] ~= value then info[entry[2]] = value end
+        end
+
+    end)
+
+end
+
+-- What one boost takes: just under its share, 0.33 with three. What the last one leaves counts as none (kEmpty).
+local function GetCost()
+    return 0.99 / math.max(1, SiegeJumpPackBoost("count"))
+end
+
 local function HasPack(player)
     return player.siegeJumpPack == true and not player:isa("JetpackMarine") and not player:isa("Exo")
 end
@@ -87,7 +135,7 @@ function SiegeJumpPackEnergy(player)
     end
 
     local since = Shared.GetTime() - (player.siegeJumpEnergyAt or 0) - Setting("jumpPackRechargeDelay", 1.5)
-    local gain = since > 0 and since / math.max(0.1, Setting("jumpPackRechargeTime", 12)) or 0
+    local gain = since > 0 and since / math.max(0.1, SiegeJumpPackBoost("recharge")) or 0
 
     return math.min(1, (player.siegeJumpEnergy or 1) + gain)
 
@@ -156,7 +204,7 @@ function Marine:ModifyJump(input, velocity, jumpVelocity)
     end
 
     local energy = SiegeJumpPackEnergy(self)
-    local cost = Setting("jumpPackEnergyCost", 0.33)
+    local cost = GetCost()
     if energy < kEmpty or SiegeJumpPackExhausted(self) then
         PlaySound(self, "jumpPackEmptySound")
         return
@@ -170,12 +218,12 @@ function Marine:ModifyJump(input, velocity, jumpVelocity)
     end
     forward:Normalize()
 
-    local speed = Setting("jumpPackSpeed", 13)
+    local speed = SiegeJumpPackBoost("speed")
 
     -- (DoJump adds the x and z of the jump to the velocity and sets its y.)
     jumpVelocity.x = forward.x * speed - velocity.x
     jumpVelocity.z = forward.z * speed - velocity.z
-    jumpVelocity.y = Setting("jumpPackUp", 7)
+    jumpVelocity.y = SiegeJumpPackBoost("lift")
 
     -- What it shows is what it has: a jump takes its cost (or what is left), and only at 0 is
     -- the pack exhausted (until full again). A crumb under kEmpty counts as 0 (three jumps of
@@ -382,7 +430,7 @@ if Client then
 
             SiegeJumpPack.has = has == true
             SiegeJumpPack.energy = has and SiegeJumpPackEnergy(player) or 0
-            SiegeJumpPack.cost = Setting("jumpPackEnergyCost", 0.33)
+            SiegeJumpPack.cost = GetCost()
             SiegeJumpPack.exhausted = has and SiegeJumpPackExhausted(player) or false
 
             -- The hint (how to long jump) for his first few jumps with a new pack.

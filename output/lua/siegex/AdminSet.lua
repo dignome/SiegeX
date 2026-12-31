@@ -518,7 +518,7 @@ local function listMap(map)
         if front and front.server then parts[#parts+1]=kind.name.." "..frontText(front) end
     end
     table.sort(parts)
-    if #parts==0 then return {"SiegeX.json has nothing of these for "..map..": "..table.concat(times,", ")..", relevancyDistance, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, arcRangeRooms, marineFront, alienFront, phaseGates, arcSpot, arcRoute, shieldGenerators, siegeRooms, siegeRooms2, startingResources, playerIncome, supply."} end
+    if #parts==0 then return {"SiegeX.json has nothing of these for "..map..": "..table.concat(times,", ")..", relevancyDistance, shieldGeneratorRange, arcRangeInsideSiege, arcRangeOutsideSiege, arcRangeRooms, marineFront, alienFront, phaseGates, arcSpot, arcRoute, shieldGenerators, siegeRooms, siegeRooms2, startingResources, playerIncome, supply, jumpPackBoost, ninjaCloak."} end
     return wrap(map..": ",parts)
 end
 

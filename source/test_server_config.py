@@ -212,6 +212,15 @@ assert [g.registered[1], g.registered[2], g.registered[3]] == ["sh_siegex_reload
 lua("chat=true run('admin')")(); assert g.kSiegeConfig.devourDamage == 33 and "chat SiegeX.json: reloaded" in g.told[1]
 lua("chat=false run('admin') run(nil)")(); assert len(g.told) == 2 and g.told[2].startswith("SiegeX.json: reloaded")
 lua("SiegeXServerConfig.mapReady() cheats=true hooks.Console_sx_reload('player')")(); assert len(g.told) == 3
+# The jump pack's boost: for all maps, for one, at once.
+c, log, g = server({"jumpPackBoost": {"speed": 15, "count": 4}, "maps": {"sg_a": {"jumpPackBoost": {"lift": 9, "speed": 21}}}})
+assert (c.jumpPackSpeed, c.jumpPackLift, c.jumpPackCount, c.jumpPackRecharge) == (15, 7, 4, 12) and dict(c.jumpPackMaps["sg_a"]) == {"lift": 9} and log().count("gnored") == 1, log()
+g, again, times, next_round = reloadable({}); assert "In use now: jumpPackBoost.recharge, my_map.jumpPackBoost" in again({"jumpPackBoost": {"recharge": 5}, "maps": {"my_map": {"jumpPackBoost": {"count": 6}}}}); assert g.kSiegeConfig.jumpPackRecharge == 5 and g.kSiegeConfig.jumpPackMaps["my_map"]["count"] == 6
+assert "Nothing changes" in again({"jumpPackBoost": {"recharge": 5}, "maps": {"my_map": {"jumpPackBoost": {"count": 6}}}})
+# How the Ninja Cloak works, beside the places of the same map ("ninjaCloaks").
+c, log, g = server({"ninjaCloak": {"duration": 20, "recharge": 0}, "maps": {"sg_a": {"ninjaCloak": {"limitWeapons": False, "touchRange": 9}, "ninjaCloaks": [[1, 0, 1]]}}})
+assert (c.ninjaDuration, c.ninjaRecharge, c.ninjaTouchRange, c.ninjaLimitWeapons) == (20, 0, 1.7, True) and dict(c.ninjaMaps["sg_a"]) == {"limitWeapons": False} and len(c.serverPickups["sg_a"]) == 1 and log().count("gnored") == 1, log()
+g, again, times, next_round = reloadable({}); assert "In use now: my_map.ninjaCloak, ninjaCloak.limitWeapons" in again({"ninjaCloak": {"limitWeapons": False}, "maps": {"my_map": {"ninjaCloak": {"limitWeapons": True}}}}); assert g.kSiegeConfig.ninjaLimitWeapons is False and g.kSiegeConfig.ninjaMaps["my_map"]["limitWeapons"] is True
 # Nothing keeps an old copy: these files read the settings when they use them.
 for f, word in (("siegex/DevourAxe.lua", "devourDamage"), ("siegex/MarineGuard.lua", "botMarineGuardShare")): assert "local k" not in [l for l in read(f).splitlines() if word in l and "--" not in l][0]
 print("SiegeX.json: first start, example, every setting, bad values, broken files, positions and their use passed")
