@@ -50,6 +50,7 @@ function AlienBuy_Purchase(list)
     local ids={}
     for _,item in ipairs(list) do
         if item.Type=="Alien" then form=IndexToAlienTechId(item.Alien)
+        elseif item.Type=="Upgrade" and P.forms[item.TechId] then form=item.TechId        -- a lifeform with a button of its own
         elseif item.Type=="Upgrade" and P.chambers[item.TechId] then ids[#ids+1]=item.TechId end
     end
     if not P.forms[form] then return end
@@ -237,9 +238,7 @@ local function interior(room)
     for _,sign in ipairs({-1,1}) do
         portal(room,"return",P.world(Vector(P.plan.pad*sign,.025,0)),true)
     end
-    for _,z in ipairs({-5.5,5.5}) do
-        model(room.meshes,Egg.kModelName,P.world(Vector(P.plan.pad,0,z)),room.turned)
-    end
+    model(room.meshes,Egg.kModelName,P.world(Vector(P.plan.pad,0,-5.5)),room.turned)      -- (the Crag stands at 5.5)
     dress(room)
 end
 local function removeLights(room,inside)
@@ -417,6 +416,20 @@ local function updateShields()
                 end
             end
         end
+    end
+end
+-- Blown up by their own Xenocide: not drawn until they are back at their own end.
+local gone={}
+Client.HookNetworkMessage("SXPracticeGone",function(msg)
+    gone[msg.id]=msg.ends>0 and msg.ends or nil
+end)
+local drawn=Skulk and Skulk.OnGetIsVisible
+if drawn then
+    function Skulk:OnGetIsVisible(visible,...)
+        drawn(self,visible,...)
+        local ends=next(gone) and gone[self:GetId()]
+        if not ends then return end
+        if Shared.GetTime()<ends+1 then visible.Visible=false else gone[self:GetId()]=nil end      -- (+1: the message that ends it was lost)
     end
 end
 -- Idle players: when they are taken out (0 when they moved again), and that it happened.

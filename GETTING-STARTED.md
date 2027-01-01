@@ -157,6 +157,7 @@ Type these in chat. The answer comes back to you there.
 | `!sxset map.marineFront here` | The marine bots build their front where you stand |
 | `!sxset map.phaseGates add` | An extra marine bot position where you stand |
 | `!sxset preCombat.enabled false` | Turn pre-combat off |
+| `!sxset preCombat.dummy still` | Put a bot in pre-combat as a target while you are in there alone. `attack`: it also fights back. `off`: none |
 | `!sxendcombat` | End pre-combat for this round, with ten seconds of warning. `!sxendcombat now`: at once |
 | `!sxspawn cloak` | A Ninja Cloak where you stand, for this round |
 | `!sxspawn pack save` | A jump pack that stays on this map |

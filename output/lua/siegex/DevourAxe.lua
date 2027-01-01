@@ -10,6 +10,7 @@ if not DevouredViewModel then return end
 
 -- The choice is the server's, made anew for every marine swallowed, so it goes to the clients with the weapon.
 local function withAxe()
+    if SiegeXPractice and SiegeXPractice.swallowing then return true end        -- pre-combat: always (precombat/Devour.lua)
     local mode = kSiegeConfig.devourAxe
     if mode == "random" then return math.random() < (tonumber(kSiegeConfig.devourAxeChance) or 0.33) end
     return mode and true or false

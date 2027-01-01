@@ -42,7 +42,7 @@ def world(mode, bots, commander=True, teh=False, front=240, **config):
     end""")
     # The game's own bot: a Skulk picks a wish when it has none, and becomes it as soon as it can pay.
     lua.execute("""function brains() for _,bot in ipairs(gServerBots) do local p=bot.GetPlayer()
-      if now>=0 and p.class=="Skulk" and not p.dead then
+      if rules.GetGameStarted() and p.class=="Skulk" and not p.dead then
         bot.lifeformEvolution=bot.lifeformEvolution or "Fade" local wish=bot.lifeformEvolution
         if wish~="Skulk" and p.res>=cost[wish] then p.res=p.res-cost[wish] p.class=wish own=(own or 0)+1 end end end end""")
     players = [lua.globals().add(c, r) for c, r in bots]
@@ -107,4 +107,11 @@ for reach in (True, False):
       tick=function() paths=0 look() worst=math.max(worst,paths) end""" % ("false" if reach else "true"))
     run(lua, 239); g = lua.globals()
     assert g.worst <= 4 and (len(g.marks) > 0) == reach and (reach or g.all == 36) and len(g.said) == 0, (g.worst, g.all)
+# The round is drawn and the game takes its bots away: the next round with new ones has its builders as well.
+lua, p = world("saved", eight(100)); run(lua, 20)
+lua.execute("""for _,bot in ipairs(gServerBots) do for k in pairs(bot) do bot[k]=nil end setmetatable(bot,{__index=function() error("no longer exists") end,__newindex=function() error("no longer exists") end}) end
+gServerBots={} rules.GetGameStarted=function() return now>=40 end rules.GetGameStartTime=function() return 40 end rules.GetGameState=function() return now<35 and "WarmUp" or "Countdown" end SiegeXBotPhase=function() return now>=280,false,false end""")
+run(lua, 36)
+fresh = [lua.globals().add("Skulk", 100) for _ in range(8)]; run(lua, 42); assert classes(fresh) == ["Gorge"] * 4 + ["Skulk"] * 4, classes(fresh)
+assert not any("no longer exists" in t for t in lua.globals().said.values())
 print("Alien opening: builders, change for the attack, savings, Onos mode, hatching in time, gathering, TEH, off and human commander passed")

@@ -116,7 +116,7 @@ SiegeXRooms={{}} life={try=function(_,f,...) return true,f(...) end}
 P={room={layout=1},sessions={},attempted=true,plan={safe=23.5,pad=29},offset=function() return {x=0,y=0} end,side=function() return 1 end,
  onPad=function(pos) return pos==true end,pad=noop,inside=function() return true end}
 rules={GetGameStarted=function() return true end,GetSiegeDoorTimes=function() return 1000 end,GetGameStartTime=function() return 0 end}
-players={} function GetEntities() return players end
+dummies=noop medic=noop nurse=noop players={} function GetEntities() return players end
 idles=function() return false end waits=idles exits=idles publishScores=noop joinBoard=noop updateShield=noop respawn=noop burn=noop close=noop
 function current(s) return s.player end function save(p) return {player=p,team=p.team} end
 function equip(s) entered[#entered+1]=s.player.id return not s.player.broken end

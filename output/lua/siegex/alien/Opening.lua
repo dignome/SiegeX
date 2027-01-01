@@ -143,8 +143,11 @@ end
 -- The doors are open, or the plan is off: a bot that still waits is the game's again.
 local function release()
     for bot,part in pairs(state and state.build or {}) do
-        if bot.lifeformEvolution==kTechId[part] and part=="Skulk" then bot.lifeformEvolution=nil end
         state.build[bot]=nil
+        -- (A bot that has left the server meanwhile, as when the round was drawn, cannot be asked any more.)
+        pcall(function()
+            if bot.lifeformEvolution==kTechId[part] and part=="Skulk" then bot.lifeformEvolution=nil end
+        end)
     end
 end
 

@@ -109,11 +109,83 @@ Shared.LinkClassToMap("SXPracticeRoom",SXPracticeRoom.kMapName,{
     blueFull="boolean", amberFull="boolean", ends="time"
 })
 
+-- The Crag at the aliens' end: its model, animation and healing mist, and nothing else of a Crag. A real one would be
+-- one of the team's: bots go and heal at it and count it, TEH's commander too. It has no health, so nothing can hurt or
+-- burn it. Server.lua does the healing (nurse).
+if Crag then
+    Script.Load("lua/ScriptActor.lua")
+    Script.Load("lua/Mixins/BaseModelMixin.lua")
+    Script.Load("lua/Mixins/ClientModelMixin.lua")
+    class 'SXPracticeCrag' (ScriptActor)
+    SXPracticeCrag.kMapName="sx_practice_crag"
+    local graph=PrecacheAsset("models/alien/crag/crag.animation_graph")
+    local vars={healing="boolean"}
+    AddMixinNetworkVars(BaseModelMixin,vars)
+    AddMixinNetworkVars(ClientModelMixin,vars)
+    function SXPracticeCrag:OnCreate()
+        ScriptActor.OnCreate(self)
+        InitMixin(self,BaseModelMixin)
+        InitMixin(self,ClientModelMixin)
+        self.healing=false
+        self:SetPhysicsType(PhysicsType.Kinematic)
+        self:SetPhysicsGroup(PhysicsGroup.MediumStructuresGroup)
+    end
+    function SXPracticeCrag:OnInitialized()
+        ScriptActor.OnInitialized(self)
+        self:SetModel(Crag.kModelName,graph)
+    end
+    function SXPracticeCrag:OnAdjustModelCoords(coords)
+        local size=Crag.kModelScale or 1
+        coords.xAxis,coords.yAxis,coords.zAxis=coords.xAxis*size,coords.yAxis*size,coords.zAxis*size
+        return coords
+    end
+    function SXPracticeCrag:OnUpdateAnimationInput(model)
+        model:SetAnimationInput("built",true)
+        model:SetAnimationInput("active",true)
+        model:SetAnimationInput("alive",true)
+        model:SetAnimationInput("heal",self.healing)
+    end
+    function SXPracticeCrag:OnUpdatePoseParameters()
+        self:SetPoseParam("grow",1)
+    end
+    function SXPracticeCrag:GetCanBeUsed(_,use)
+        use.useSuccess=false
+    end
+    if Client then
+        function SXPracticeCrag:OnUpdate(dt)
+            ScriptActor.OnUpdate(self,dt)
+            local now=Shared.GetTime()
+            if self.healing and now>=(self.nextMist or 0) then
+                self.nextMist=now+(Crag.kHealEffectInterval or 1)
+                self:TriggerEffects("crag_heal")
+            end
+        end
+    end
+    Shared.LinkClassToMap("SXPracticeCrag",SXPracticeCrag.kMapName,vars)
+end
+
 function P.inside(p)
     if not P.room or not p or type(p)=="number" or not p.GetOrigin then return false end
     local d=P.offset(p)
     -- Canals and channels reach below the floor. Placement keeps this box clear.
     return math.abs(d.x)<plan.x and math.abs(d.z)<plan.z and d.y>=-3.3 and d.y<12.2
+end
+-- For commanders: a place in the arena, on its roof or right beside it.
+function P.near(pos)
+    if not P.room or not pos then return false end
+    local d=localPoint(pos)
+    return math.abs(d.x)<plan.x+2 and math.abs(d.z)<plan.z+2 and d.y>=-5.3 and d.y<14.2
+end
+-- No commander builds in here, whatever the ground and the settings of other mods say: the building he holds over it is
+-- red too. Server.lua refuses him the rest.
+local legal=GetIsBuildLegal
+if legal then
+    function GetIsBuildLegal(tech,pos,angle,snap,player,...)
+        if P.room and P.near(pos) and (not player or player.isa and player:isa("Commander")) then
+            return false,pos,nil,"COMMANDERERROR_INVALID_PLACEMENT"
+        end
+        return legal(tech,pos,angle,snap,player,...)
+    end
 end
 function P.onPad(pos,center,r)
     local d=pos-center
@@ -127,7 +199,7 @@ function P.safe(p)
 end
 P.splitLabs=kPrototypeExoCombos and kPrototypeSpecialityForTrack and true or false
 P.forms={}
-for _,name in ipairs({"Skulk","Gorge","Lerk","Fade","Onos","Prowler","Vokex"}) do
+for _,name in ipairs({"Skulk","Gorge","Lerk","Fade","Onos","Prowler","Vokex","Spider"}) do      -- (Spider: SiegeX++'s Scansor)
     if _G[name] and _G[name].kMapName and kTechId[name] then P.forms[kTechId[name]]=name end
 end
 P.chambers={}
@@ -142,13 +214,17 @@ end
 
 -- Keep the native two-click web, collision and surface checks on both peers.
 P.toys={}
+-- Who may put down what in here: a Gorge all of it, TEH's Prowler its webs.
+function P.mayBuild(p,id)
+    return p:isa("Gorge") or id==kTechId.Web and p:isa("Prowler")
+end
 for _,name in ipairs({"HydraStructureAbility","ClogAbility","WebsAbility","BabblerEggAbility","SporeMineAbility","WhipAbility"}) do
     local ability=_G[name]
     if ability then
         P.toys[ability:GetDropStructureId()]=ability
         local allowed=ability.IsAllowed
         function ability:IsAllowed(player,...)
-            if P.inside(player) and player:isa("Gorge") then return true end
+            if P.inside(player) and P.mayBuild(player,ability:GetDropStructureId()) then return true end
             return allowed(self,player,...)
         end
     end
@@ -162,8 +238,9 @@ if nest then
         return nest(self,pos,player,...)
     end
 end
--- TEH's second build weapon (Whip, Egg, Cyst, Harvester) is a class of its own with copies of these functions.
-for _,name in ipairs({"DropStructureAbility","DropTeamStructureAbility"}) do
+-- TEH's second build weapon (Whip, Egg, Cyst, Harvester) and the Prowler's webs are classes of their own with copies of
+-- these functions.
+for _,name in ipairs({"DropStructureAbility","DropTeamStructureAbility","ProwlerStructureAbility"}) do
     local cls=_G[name]
     local position=cls and cls.GetPositionForStructure
     if position then
@@ -194,6 +271,7 @@ end
 Shared.RegisterNetworkMessage("SXPracticeScores",scoreFields)
 Shared.RegisterNetworkMessage("SXPracticeBurned",{})
 Shared.RegisterNetworkMessage("SXPracticeWait",{ends="time"})
+Shared.RegisterNetworkMessage("SXPracticeGone",{id="entityid",ends="time"})
 Shared.RegisterNetworkMessage("SXPracticeIdle",{ends="time",out="boolean"})
 Shared.RegisterNetworkMessage("SXPracticeShield",{id="entityid",ends="time"})
 
@@ -260,6 +338,22 @@ for _,name in pairs(P.forms) do
         end
     end
     override(cls,"AttemptToBuy",false)
+end
+-- Devour makes a new player of the marine. What keeps his place in the arena through that is in Devour.lua, for TEH's;
+-- SiegeX++ says so for its own (P.devours). One that nobody looks after is off in here: the marine would die for real or
+-- stay behind. The Onos has no slot for it then, so it is not in his bar and cannot be picked.
+P.devours={Devour=true}
+for _,name in ipairs({"Devour","SiegeDevour"}) do
+    local cls=rawget(_G,name)
+    for key,value in pairs(cls and {GetHUDSlot=kNoWeaponSlot or 0,OnPrimaryAttack=false,Attack=false,BotBite=false} or {}) do
+        local original=cls[key]
+        if original then
+            cls[key]=function(self,...)
+                if P.room and not P.devours[name] and P.inside(self:GetParent()) then return value end
+                return original(self,...)
+            end
+        end
+    end
 end
 local hasTech=GetHasTech
 function GetHasTech(player,id,...)

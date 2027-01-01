@@ -38,5 +38,9 @@ local m=add('Marine',2,50) assert(tick()==1) assert(brain:ExecuteTechId(com,'Sca
 mode=nil MedPack_SetServerAreaHeal=function(_,a) mode=a end com.GetClient=function() return 1 end add('Marine',3,50) assert(tick()==3 and mode==false) add('Marine',1,50) assert(tick()==4 and mode==true)
 -- Empty ground: a medpack may still be left there.
 assert(brain:ExecuteTechId(com,'MedPack',Vector(90,0,0),com)==true)""")
+# Pre-combat: a marine in the arena is none of the bot commander's business, one outside is.
+w = world(True); w.execute("""kMedFieldTickHeal=10 kTechId.AmmoPack,kTechId.CatPack,kTechId.NanoShield='AmmoPack','CatPack','NanoShield' SiegeXPractice={room={},inside=function(p) return p:GetOrigin().x>=500 end}
+local a=add('Marine',500,30) Shared.GetEntity=function(i) return i==7 and a end assert(tick()==0) for _,t in ipairs({'MedPack','AmmoPack','CatPack','NanoShield'}) do assert(brain:ExecuteTechId(com,t,Vector(500,0,0),com,7)==false) end assert(#drops==0)
+add('Marine',0,50) assert(tick()==1 and drops[1].x<100) SiegeXPractice.room=nil assert(brain:ExecuteTechId(com,'AmmoPack',Vector(500,0,0),com,7)==true)""")
 lua = LuaRuntime(); lua.execute("MedPack={GetIsValidRecipient=function() return true end}"); lua.execute((root / "siegex/DevourNoMed.lua").read_text()); lua.execute("assert(not MedPack.sxReached)")      # without TEH
 print("Bot commander drops nothing for a marine inside an Onos; persons, Area Heal and marines beside it as in TEH passed")

@@ -110,7 +110,7 @@ if Server then
         local range = SiegeXDragon.breathRange
 
         -- The truce also stops fires from being lit.
-        if kSiegeConfig.truce and SiegeGetDoorsShut() then
+        if SiegeGetTruce(player) then
             return
         end
 
@@ -138,7 +138,8 @@ if Server then
 
         for _, target in ipairs(GetEntitiesWithMixinForTeamWithinRange("Live", enemyTeam, eyePos, range)) do
 
-            if target:GetIsAlive() and target:GetCanTakeDamage() then
+            if target:GetIsAlive() and target:GetCanTakeDamage()
+                and not (SiegeXPractice and SiegeXPractice.spares and SiegeXPractice.spares(player, target)) then
 
                 local point = target.GetEngagementPoint and target:GetEngagementPoint() or target:GetModelOrigin()
 

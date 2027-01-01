@@ -91,6 +91,10 @@ local function opening(v)
     if v=="saved" or v=="onos" or v=="off" then return v end
     return nil,"\"saved\", \"onos\" or \"off\""
 end
+local function dummy(v)
+    if v=="off" or v=="still" or v=="attack" then return v end
+    return nil,"\"off\", \"still\" or \"attack\""
+end
 local function announcer(v)
     if v=="voice1" or v=="voice2" or v=="classic" or v=="custom" then return v end
     return nil,"\"voice1\", \"voice2\", \"classic\" or \"custom\""
@@ -204,6 +208,8 @@ local sections={
         protectionSeconds={"preCombatProtection",number(0,60)},
         respawnSeconds={"preCombatRespawn",number(0,30)},
         endBeforeFront={"preCombatEndBefore",number(10,180)},
+        medpackSeconds={"preCombatMedSeconds",number(5,300,false,true)},
+        dummy={"preCombatDummy",dummy},
         skip={"preCombatSkip",names},
     },
     supply={
@@ -270,7 +276,7 @@ local single={
 }
 -- What a reload may change in a running round. The rest waits for the next one: an arena opens only at its start, the
 -- bots have built their front, and a door time moved now could open the doors at once.
-local live={botMarineExtraGates=true,shieldGeneratorRange=true,shieldRangeMaps=true,jumpPackSpeed=true,jumpPackLift=true,jumpPackCount=true,jumpPackRecharge=true,jumpPackMaps=true,ninjaDuration=true,ninjaRecharge=true,ninjaTouchRange=true,ninjaLimitWeapons=true,ninjaMaps=true,announcer=true,arcRangeOutsideSiege=true,arcRangeMaps=true,arcRangeInsideSiege=true,arcRangeInsideMaps=true,arcRangeRooms=true,numbersGiven=true,gorgeGroup=true,commanderReturn=true,commanderReturnSeconds=true,preCombatShare=true,preCombatMin=true,preCombatMax=true,preCombatAFK=true,preCombatProtection=true,preCombatRespawn=true,preCombatEndBefore=true,devourDamage=true,devourSelfDamage=true,devourAxe=true,devourAxeChance=true,
+local live={botMarineExtraGates=true,shieldGeneratorRange=true,shieldRangeMaps=true,jumpPackSpeed=true,jumpPackLift=true,jumpPackCount=true,jumpPackRecharge=true,jumpPackMaps=true,ninjaDuration=true,ninjaRecharge=true,ninjaTouchRange=true,ninjaLimitWeapons=true,ninjaMaps=true,announcer=true,arcRangeOutsideSiege=true,arcRangeMaps=true,arcRangeInsideSiege=true,arcRangeInsideMaps=true,arcRangeRooms=true,numbersGiven=true,gorgeGroup=true,commanderReturn=true,commanderReturnSeconds=true,preCombatShare=true,preCombatMin=true,preCombatMax=true,preCombatAFK=true,preCombatProtection=true,preCombatRespawn=true,preCombatDummy=true,preCombatMedSeconds=true,preCombatEndBefore=true,devourDamage=true,devourSelfDamage=true,devourAxe=true,devourAxeChance=true,
     botArcSiegeCount=true,botMarineFrontSentries=true,botMarineFrontPortals=true,botMarineFrontLab=true,botMarineFastLabs=true,botMarineLabsReady=true,botMarineJetpacksBefore=true,botMarineGuardShare=true,botMarineExosAfterFront=true,botAlienOpening=true,botAlienBuilders=true,botOnosHealth=true,botAlienAttackLead=true,botAlienHiveDefenders=true,botAlienFlank=true,botAlienFlankAfter=true,botLerkBiteAim=true,botLerkSpikeAim=true,botLerkFightHeight=true,botLerkShotgunRange=true,botDebug=true,botMarineLog=true}
 C.sections,C.single=sections,single       -- AdminSet.lua
 local labels={}

@@ -23,7 +23,7 @@ def server(data=None, raw=None, name="my_map", floor=0, default=shipped):
     lua.execute(read("sg_Config.lua"))
     return g.kSiegeConfig, lambda: "\n".join(g.said.values()), g
 default, _, _ = server({})
-keys = ["announcer", "gorgeGroup", "preCombatEnabled", "preCombatShare", "preCombatMin", "preCombatMax", "preCombatAFK", "preCombatProtection", "preCombatRespawn", "preCombatEndBefore", "startShieldGenerator", "relevancyDistance", "startingUseMap", "startingTeamOverride", "startingPlayerOverride", "startingFree", "playerIncome", "playerIncomePerTower", "devourDamage", "devourSelfDamage", "devourAxe", "devourAxeChance", "commanderReturn", "commanderReturnSeconds",
+keys = ["announcer", "gorgeGroup", "preCombatEnabled", "preCombatShare", "preCombatMin", "preCombatMax", "preCombatAFK", "preCombatProtection", "preCombatRespawn", "preCombatEndBefore", "preCombatMedSeconds", "preCombatDummy", "startShieldGenerator", "relevancyDistance", "startingUseMap", "startingTeamOverride", "startingPlayerOverride", "startingFree", "playerIncome", "playerIncomePerTower", "devourDamage", "devourSelfDamage", "devourAxe", "devourAxeChance", "commanderReturn", "commanderReturnSeconds",
         "botArcSiegeCount", "botMarineFrontSentries", "botMarineFrontPortals", "botMarineFrontLab", "botMarineGuardShare", "botAlienOpening", "botAlienBuilders", "botOnosHealth", "botAlienHiveDefenders", "botAlienAttackLead", "botAlienFlank", "botAlienFlankAfter", "botLerkBiteAim", "botLerkSpikeAim", "botLerkFightHeight", "botLerkShotgunRange", "botDebug", "botMarineLog"]
 vals = lambda c: [c[k] for k in keys]
 base = vals(default)
@@ -51,9 +51,9 @@ lua.execute("""Server={} json={decode=function() return {} end} kSiegeConfig={bo
     io={open=function(p) if p=="SiegeX.default.json" then return {read=function() return "{}" end} end end,close=function() end} loadstring(sc)()""")
 assert "cannot be created" in lua.globals().said
 # Every setting arrives.
-c, log, g = server({"preCombat": {"enabled": False, "share": 1, "minPlayers": 1, "maxPlayers": 20, "afkSeconds": 0, "protectionSeconds": 0, "respawnSeconds": 1.5, "endBeforeFront": 60, "skip": ["hollow", "Attic"]},
+c, log, g = server({"preCombat": {"enabled": False, "share": 1, "minPlayers": 1, "maxPlayers": 20, "afkSeconds": 0, "protectionSeconds": 0, "respawnSeconds": 1.5, "endBeforeFront": 60, "medpackSeconds": 0, "dummy": "still", "skip": ["hollow", "Attic"]},
     "announcer": "classic", "gorgeGroup": False, "startingShieldGenerator": False, "relevancyDistance": 55.5, "startingResources": {"useMap": True, "team": 0, "player": 50, "freeUntilFront": True}, "playerIncome": {"enabled": True, "perTower": 0.3}, "commanderReturn": {"enabled": True, "seconds": 45}, "devour": {"mode": "random", "axeChance": 0.25, "axeDamage": 30, "axeSelfDamage": 0}, "bots": {"arcs": 6, "frontSentries": 0, "frontPortals": 0, "frontLab": False, "guardShare": 0, "alienOpening": "onos", "alienBuilders": 1, "onosHealth": 0.6, "hiveDefenders": 0.5, "alienAttackLead": 90, "flankTunnel": False, "flankAfter": 300, "lerkBite": 55, "lerkSpikes": 0, "lerkHeight": 5, "lerkShotgun": 20.5, "log": 2}})
-assert vals(c) == ["classic", False, False, 1, 1, 20, 0, 0, 1.5, 60, False, 55.5, True, 0, 50, True, True, 0.3, 30, 0, "random", 0.25, True, 45, 6, 0, 0, False, 0, "onos", 1, 0.6, 0.5, 90, False, 300, 55, 0, 5, 20.5, 2, True], vals(c)
+assert vals(c) == ["classic", False, False, 1, 1, 20, 0, 0, 1.5, 60, 0, "still", False, 55.5, True, 0, 50, True, True, 0.3, 30, 0, "random", 0.25, True, 45, 6, 0, 0, False, 0, "onos", 1, 0.6, 0.5, 90, False, 300, 55, 0, 5, 20.5, 2, True], vals(c)
 rooms = re.findall(r'\{ name="(\w+)"', read("siegex/precombat/Arenas.lua")); assert "Hollow" in rooms
 def skip(names):
     c, log, g = server({"preCombat": {"skip": names}})

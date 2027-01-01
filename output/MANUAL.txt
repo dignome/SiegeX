@@ -99,6 +99,12 @@ These go inside "preCombat": { }
                                                doors open. Changed while it runs, players still
                                                get ten seconds of warning. If the front doors
                                                open sooner than this, there is no pre-combat.
+    medpackSeconds      15       5 to 300      A hurt marine in there gets a medpack at most this
+                                 or 0          often, below 60% health or when he asks for one. It
+                                               costs the team nothing, and the bot commander drops
+                                               none there. 0: none.
+    dummy               off      off, still,   A bot of the other team as a target while only one
+                                 attack        team has players in there.
     skip                [ ]      arena names   Arenas to leave out of the random choice: Foundry,
                                                Floodworks, Greenhouse, Hollow. An arena the map's
                                                maker chose is still used.

@@ -32,7 +32,7 @@ assert data() == want and g.files[K] == before and c.botArcSiegeCount == 5 and "
 assert "announcer set to classic, was voice2" in say("announcer classic")[0] and c.announcer == "classic"; same("announcer loud", "classic"); say("announcer default"); assert c.announcer == "voice2"
 assert "gorgeGroup set to true" in say("GORGEGROUP on")[0] and c.gorgeGroup is True and data()["gorgeGroup"] is True
 assert say("gorgegroup = off") and c.gorgeGroup is False; say("arcs 6"); assert c.botArcSiegeCount == 6            # the short name, when only one group has it
-say("devour.mode axe"); assert c.devourAxe is True and data()["devour"] == {"mode": "axe"}; say("bots.alienOpening off"); assert c.botAlienOpening == "off"
+say("devour.mode axe"); assert c.devourAxe is True and data()["devour"] == {"mode": "axe"}; say("bots.alienOpening off"); assert c.botAlienOpening == "off"; say("preCombat.dummy attack"); assert c.preCombatDummy == "attack"; say("preCombat.dummy off"); assert c.preCombatDummy == "off"; say("preCombat.dummy default")
 out = say("preCombat.skip hollow"); assert data()["preCombat"]["skip"] == ["Hollow"] and "From the next round: preCombat.skip" in out[1] and list(c.preCombatSkip.values()) == [] and "is Hollow" in say("precombat.skip")[0]
 say("preCombat.skip none"); assert data()["preCombat"]["skip"] == [] and '"skip": [ ]' in g.files[F]
 out = say("relevancyDistance 50"); assert "next map change" in out[1] and "is 50" in say("relevancydistance")[0]

@@ -1,7 +1,7 @@
 {
   "help": "Nothing under example is used. Copy what you want to change out of it, to the top level of this file. What you leave out keeps SiegeX's default. Read at every map change, or with sx_reload in the server console. All settings are explained in MANUAL.txt in the SiegeX mod folder.",
   "example": {
-    "preCombat": { "enabled": true, "share": 0.33, "minPlayers": 2, "maxPlayers": 10, "afkSeconds": 30, "protectionSeconds": 8, "respawnSeconds": 3, "endBeforeFront": 30, "skip": [ "Hollow" ] },
+    "preCombat": { "enabled": true, "share": 0.33, "minPlayers": 2, "maxPlayers": 10, "afkSeconds": 30, "protectionSeconds": 8, "respawnSeconds": 3, "endBeforeFront": 30, "medpackSeconds": 15, "dummy": "off", "skip": [ "Hollow" ] },
     "times": { "front": 4, "siege": 18, "siege2": 20, "suddenDeath": 25 },
     "startingShieldGenerator": true,
     "shieldGeneratorRange": 12,

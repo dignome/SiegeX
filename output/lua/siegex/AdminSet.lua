@@ -539,7 +539,7 @@ local function parse(item,words)
     if word=="true" or word=="on" or word=="yes" then v=true
     elseif word=="false" or word=="off" or word=="no" then
         v=false
-        if item.field=="botAlienOpening" and word=="off" then v=word end
+        if (item.field=="botAlienOpening" or item.field=="preCombatDummy") and word=="off" then v=word end
     elseif v==nil then v=word end
     if (item.check(v))==nil then return end
     return v

@@ -1,4 +1,4 @@
-"""Practice arena: a Gorge's nest and Whips with TEH's own ability files. Argument: the lua folder of TEH's siege pack."""
+"""Practice arena: a Gorge's nest and Whips, a Prowler's webs with TEH's own ability files. Argument: the lua folder of TEH's siege pack."""
 import re, sys
 from pathlib import Path
 from lupa.luajit21 import LuaRuntime
@@ -34,6 +34,7 @@ function DropStructureAbility:OnDropStructure(o,d,id,...) local a=self.kSupporte
 function DropStructureAbility:CreateStructure(c,p,a) return spawn(a:GetDropStructureId(),c.origin) end
 function DropStructureAbility:SetActiveStructure() end DropStructureAbility.OnDraw,DropStructureAbility.OnHolsterClient=nothing,nothing
 class 'BabblerEggAbility' (StructureAbility) function BabblerEggAbility:GetDropStructureId() return 'BabblerEgg' end
+class 'WebsAbility' (StructureAbility) function WebsAbility:GetDropStructureId() return 'Web' end function WebsAbility:GetIsPositionValid() return true end function WebsAbility:GetMaxStructures() return 7 end
 class 'EggAbility' (StructureAbility) function EggAbility:GetDropStructureId() return 'Egg' end function EggAbility:GetIsPositionValid() return true end
 -- entities, team, player
 supply=0 squad={GetTeamNumber=function() return 2 end,RemoveSupplyUsed=function(_,n) supply=supply-n end}
@@ -42,13 +43,13 @@ function spawn(kind,pos) local e={kind=kind,pos=pos,supplyCost=5} ents[#ents+1]=
 function DestroyEntity(e) if e.supplyAdded then supply=supply-5 end ents[e.id]=false e.gone=true end
 AlienTeam={GetNumDroppedGorgeStructures=function() return 0 end,AddPlayerStructure=function() registered=(registered or 0)+1 end} squad.AddPlayerStructure=function(...) return AlienTeam.AddPlayerStructure(...) end
 Gorge={GetResources=function() return paid and -1 or 0 end,AddResources=function() paid=true end} ScoringMixin={AddScore=function() scored=true end}
-gorge=setmetatable({isa=function(_,k) return k=='Gorge' end,GetIsAlive=yes,GetEyePos=function() return Vector(0,1,0) end,GetTeam=function() return squad end,GetTeamNumber=function() return 2 end,GetEnergy=function() return 100 end,
+gorge=setmetatable({isa=function(_,k) return k==(kind or 'Gorge') end,GetIsAlive=yes,GetEyePos=function() return Vector(0,1,0) end,GetTeam=function() return squad end,GetTeamNumber=function() return 2 end,GetEnergy=function() return 100 end,
  GetUpgradeLevel=function() return 1 end,TriggerInvalidSound=nothing,DeductAbilityEnergy=nothing,TriggerEffects=nothing},{__index=function(_,k) return Gorge[k] or ScoringMixin[k] end})
 P={inside=function(p) return live end,safe=function() return safe end} buildable=function(p) return p.x<20 end never=no GetGamerules=nothing s={team=2} session=function() return live and s or nil end
 """)
     lua.execute(own)
     for f in ("BabblerEggAbility.lua", "AdvancedStructure/AdvancedStructureAbility.lua", "AdvancedStructure/WhipAbility.lua"): lua.execute(read(teh / f))
-    lua.execute("function WhipAbility.IsAllowed() return false end DropStructureAbility.kSupportedStructures.Whip=WhipAbility DropStructureAbility.kSupportedStructures.BabblerEgg=BabblerEggAbility DropStructureAbility.kSupportedStructures.Egg=EggAbility class 'DropTeamStructureAbility' (DropStructureAbility)")
+    lua.execute("function WhipAbility.IsAllowed() return false end DropStructureAbility.kSupportedStructures.Whip=WhipAbility DropStructureAbility.kSupportedStructures.BabblerEgg=BabblerEggAbility DropStructureAbility.kSupportedStructures.Egg=EggAbility DropStructureAbility.kSupportedStructures.Web=WebsAbility WebsAbility.IsAllowed=no class 'ProwlerStructureAbility' (DropStructureAbility) class 'DropTeamStructureAbility' (DropStructureAbility)")
     lua.execute(team)
     lua.execute("spot=Vector(0,0,0) up=Vector(0,1,0) assert(not BabblerEggAbility:GetIsPositionValid(spot,gorge,up),'TEH alone refuses a nest')")
     if client: lua.execute("GetHasTech=no")
@@ -58,6 +59,8 @@ P={inside=function(p) return live end,safe=function() return safe end} buildable
 assert(WhipAbility:IsAllowed(gorge) and BabblerEggAbility:GetIsPositionValid(spot,gorge,up)) assert(select(2,DropTeamStructureAbility:GetPositionForStructure(spot,up,WhipAbility)))
 assert(DropTeamStructureAbility:GetNumStructuresCanDrop('Whip')==3)
 safe=true assert(not select(2,DropTeamStructureAbility:GetPositionForStructure(spot,up,WhipAbility))) safe=false
+kind='Prowler' assert(WebsAbility:IsAllowed(gorge) and not WhipAbility:IsAllowed(gorge)) assert(select(2,ProwlerStructureAbility:GetPositionForStructure(spot,up,WebsAbility)))
+safe=true assert(not select(2,ProwlerStructureAbility:GetPositionForStructure(spot,up,WebsAbility))) safe=false kind=nil
 live=false assert(#DropTeamStructureAbility:GetAvailableStructureTechIds()==4 and not WhipAbility:IsAllowed(gorge) and not BabblerEggAbility:GetIsPositionValid(spot,gorge,up))""")
     else:
         lua.execute("do " + server + " end")
@@ -73,5 +76,10 @@ drop(DropTeamStructureAbility,'Egg') assert(standing('Egg')==0)
 for i=1,3 do drop(DropStructureAbility,'BabblerEgg') assert(standing('BabblerEgg')==i) end
 spot=Vector(25,0,0) drop(DropStructureAbility,'BabblerEgg') assert(standing('BabblerEgg')==3 and not ents[#ents].gone) drop(DropTeamStructureAbility,'Whip') assert(standing('Whip')==2) spot=Vector(0,0,0)
 safe=true drop(DropTeamStructureAbility,'Whip') assert(standing('Whip')==2) safe=false
+-- a Prowler: webs with its own weapon, seven at most, and nothing else
+kind='Prowler' for i=1,7 do drop(ProwlerStructureAbility,'Web') assert(standing('Web')==i,'web '..i) end
+local first for _,e in ipairs(ents) do if e and e.kind=='Web' then first=first or e end end assert(first.sxBuilder==s) drop(ProwlerStructureAbility,'Web') assert(standing('Web')==7 and first.gone)
+local nests=standing('BabblerEgg') drop(ProwlerStructureAbility,'BabblerEgg') drop(DropStructureAbility,'BabblerEgg') drop(DropTeamStructureAbility,'Whip') assert(standing('BabblerEgg')==nests and standing('Whip')==2)
+safe=true local many=#ents drop(ProwlerStructureAbility,'Web') assert(#ents==many and AlienTeam:GetNumDroppedGorgeStructures(gorge,'Web')==7) safe=false kind=nil assert(not registered and not scored)
 live=false drop(DropTeamStructureAbility,'Egg') assert(standing('Egg')==1)            -- outside the arena the weapon is TEH's again""")
     print("Arena Gorge,", "client" if client else "server", "passed")

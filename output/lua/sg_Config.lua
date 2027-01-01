@@ -434,6 +434,12 @@ kSiegeConfig = {
     preCombatProtection = 8,
     -- Seconds a player waits after a death in pre-combat before he starts again. 0: at once.
     preCombatRespawn = 3,
+    -- A hurt marine in pre-combat gets a medpack when he is below 60% health or asks for one, at most every this many seconds.
+    -- It costs his team nothing and has nothing to do with the commander, who drops none there. 0: none.
+    preCombatMedSeconds = 15,
+    -- For trying out weapons alone: while only one team has players in pre-combat, a bot of the other team is put there
+    -- as a target. "still": it stands there. "attack": it also shoots or bites whoever it can. "off": none.
+    preCombatDummy = "off",
     -- Pre-combat ends this many seconds before the front doors open. 10 to 180 in SiegeX.json.
     preCombatEndBefore = 30,
     -- Seconds a player has to stand on the green pad to leave pre-combat.
@@ -489,6 +495,19 @@ function SiegeGetDoorsShut()
     end
 
     return front > 0 and siege > 0
+
+end
+
+-- Does the truce hold for this one (a player, or what is hit)? Not in the pre-combat arena: that is there to fight while
+-- the doors are shut.
+function SiegeGetTruce(entity)
+
+    local arena = SiegeXPractice
+    if arena and arena.room and entity and arena.inside(entity) then
+        return false
+    end
+
+    return kSiegeConfig.truce and SiegeGetDoorsShut() or false
 
 end
 

@@ -77,6 +77,28 @@ end
 local shops={}
 local function noTech() end
 local function never() return false end
+-- The game's own Armory gives health and ammo and leaves armor to the welder. In here it mends that too, once the health
+-- is full, as TEH's does: 10 points each time, for whoever stands at it and looks at it. Where the game's (TEH's) has
+-- just done so, nothing is added.
+local function mends(armory)
+    local wants,give=armory.GetShouldResupplyPlayer,armory.ResupplyPlayer
+    if not wants or not give then return end
+    armory.GetShouldResupplyPlayer=function(self,p)
+        if wants(self,p) then return true end
+        if not p:GetIsAlive() or p:GetArmor()>=p:GetMaxArmor() or p:GetHealth()<p:GetMaxHealth()
+            or HasMixin(p,"Stun") and p:GetIsStunned() then return false end
+        local look,there=p:GetViewAngles():GetCoords().zAxis,GetNormalizedVector(self:GetOrigin()-p:GetOrigin())
+        return look:DotProduct(there)>.75 and self:GetTimeToResupplyPlayer(p)
+    end
+    armory.ResupplyPlayer=function(self,p)
+        local well,armor=p:GetHealth()>=p:GetMaxHealth(),p:GetArmor()
+        give(self,p)
+        if not well or armor>=p:GetMaxArmor() or p:GetArmor()>armor then return end
+        p:AddArmor(self.kWeldAmount or 10,false)
+        self:TriggerEffects("armory_health",{effecthostcoords=Coords.GetTranslation(p:GetOrigin())})
+        self.resuppliedPlayers[p:GetId()]=Shared.GetTime()
+    end
+end
 local function shop(class,tech,z)
     local ent=Server.CreateEntity(class.kMapName,{origin=P.world(Vector(-P.plan.shop,0,z)),teamNumber=1})
     if not ent then
@@ -104,7 +126,10 @@ local function shop(class,tech,z)
     ent:SetHealth(ent:GetMaxHealth())
     ent:SetArmor(ent:GetMaxArmor())
     ent.deployed=true
-    if ent.OnWarmupCreate and ent:isa("Armory") then ent:OnWarmupCreate() end
+    if ent:isa("Armory") then
+        mends(ent)
+        if ent.OnWarmupCreate then ent:OnWarmupCreate() end
+    end
 end
 local function setupShops()
     shop(AdvancedArmory,kTechId.AdvancedArmory,-5)
@@ -115,6 +140,13 @@ local function setupShops()
         shop(PrototypeLab,kTechId.JetpackPrototypeLab,5)
     else
         shop(PrototypeLab,kTechId.ExoPrototypeLab or kTechId.PrototypeLab,5)
+    end
+    if SXPracticeCrag then
+        local crag=Server.CreateEntity(SXPracticeCrag.kMapName,{origin=P.world(Vector(P.plan.pad,0,5.5))})
+        if crag then
+            shops[crag:GetId()]=crag
+            crag:SetAngles(Angles(0,P.yaw(),0))
+        end
     end
 end
 -- Deal every enabled arena once before any returns, and never the same one
@@ -187,11 +219,18 @@ end
 local function current(s)
     local p=Shared.GetEntity(s.playerId)
     if p and rawequal(p,s.player) then return p end
+    -- Swallowed by an Onos or let out again: the devour has made a new player of him (Devour.lua).
+    if not s.swallowed then return end
+    local ok,q=pcall(s.client.GetControllingPlayer,s.client)
+    if ok and q and rawequal(Shared.GetEntity(q:GetId()),q) and q:GetTeamNumber()==s.team and q:isa("Marine") then
+        s.player,s.playerId=q,q:GetId()
+        return q
+    end
 end
 local function session(p)
     if not p or not p:isa("Player") then return end
     local s=P.sessions[Server.GetOwner(p)]
-    if s and s.player==p then return s end
+    if s and current(s)==p then return s end
 end
 -- Spawn protection. Each start gives it for up to preCombatProtection seconds. It ends sooner on
 -- leaving the own spawn end or attacking. Nobody can hurt a protected player, or be hurt by one.
@@ -231,7 +270,7 @@ local function updateShield(s,p,now)
 end
 -- Leap, Blink and Shadow Step share the secondary attack button.
 local function attacks(p,primary,secondary)
-    return primary or (secondary and not (p:isa("Skulk") or p:isa("Fade") or p:isa("Vokex")))
+    return primary or (secondary and (p:isa("Spider") or not (p:isa("Skulk") or p:isa("Fade") or p:isa("Vokex"))))
 end
 -- Read each move, before the weapon acts: a single click is shorter than a tick.
 local fighters={Marine,JetpackMarine,Exo}
@@ -268,14 +307,17 @@ local function spawn(team)
     end
     return best
 end
-local function refill(p)
-    if not p:isa("Exo") then p:SetHealth(p:GetMaxHealth()) end
-    p:SetArmor(p:GetMaxArmor())
+local function reload(p)
     if p.SetEnergy and p.GetMaxEnergy then p:SetEnergy(p:GetMaxEnergy()) end
     ForEachChildOfType(p,"Weapon",function(w)
         if w.GetClipSize and w.SetClip then w:SetClip(w:GetClipSize()) end
         if w.GetMaxAmmo and w.ammo~=nil then w.ammo=w:GetMaxAmmo() end
     end)
+end
+local function refill(p)
+    if not p:isa("Exo") then p:SetHealth(p:GetMaxHealth()) end
+    p:SetArmor(p:GetMaxArmor())
+    reload(p)
 end
 -- Players who touch nothing hold a place others could use. Input.lua hands over every move of a player, and
 -- the time of the last one with a key or a turned mouse counts. A start turns the view, which can look like a
@@ -284,6 +326,7 @@ local kIdleWarning=5
 function P.noteInput(p,input)
     local s=session(p)
     if not s then return end
+    if s.dummy then return P.drive(s,p,input) end
     local move=input.move
     if input.commands~=0 or move.x~=0 or move.y~=0 or move.z~=0
         or s.seenYaw and (s.seenYaw~=input.yaw or s.seenPitch~=input.pitch) then s.lastInput=Shared.GetTime() end
@@ -304,6 +347,12 @@ local function idles(client,s,p,now)
     return false
 end
 local function respawn(p)
+    local dummy=(session(p) or {}).dummy
+    if dummy then
+        move(p,dummy.pos,dummy.yaw)
+        refill(p)
+        return
+    end
     local team=p:GetTeamNumber()
     move(p,spawn(team),P.yaw()-P.side(team)*math.pi*.5)
     refill(p)
@@ -316,12 +365,25 @@ end
 -- Every death in here is for show only. A real one would send the player to the live
 -- respawn queue and end the practice session. The body and the death effect
 -- stay behind while the player starts again at their own end.
-local function fall(p)
+local function fall(p,burst)
     local ok,err=pcall(function()
         p:TriggerEffects("death",{classname=p:GetClassName(),effecthostcoords=Coords.GetTranslation(p:GetOrigin())})
-        if CreateRagdoll and not p:isa("Exo") then CreateRagdoll(p) end
+        if CreateRagdoll and not p:isa("Exo") and not burst then CreateRagdoll(p) end
     end)
     if not ok then Shared.Message("[SiegeX] Practice death effect failed: "..tostring(err)) end
+end
+-- Blown up: nothing of him to be seen, by nobody, until "ends" (0: to be seen again). The game draws every living player
+-- whatever SetIsVisible says, so everybody in here is told (Client.lua). He looks on from behind, as after a real death.
+local function gone(s,p,ends)
+    s.stayEnds=ends>0 and ends or nil
+    p:SetIsVisible(ends<=0)
+    if p.SetDesiredCameraDistance then p:SetDesiredCameraDistance(ends>0 and 4 or 0) end
+    for client,other in pairs(P.sessions) do
+        local viewer=current(other)
+        if viewer and Server.GetOwner(viewer)==client then
+            Server.SendNetworkMessage(client,"SXPracticeGone",{id=p:GetId(),ends=ends},true)
+        end
+    end
 end
 -- The wait after a death. The player keeps his place in P.sessions and stays alive and in his own body, held still at
 -- his own end, where nobody can hurt him. So there is no queue of its own that he could be left behind in: whatever
@@ -330,6 +392,10 @@ local function release(s)
     if not s.waitEnds then return end
     s.waitEnds,s.waitAt=nil,nil
     local p=current(s)
+    if s.stayEnds then
+        s.stayEnds=nil
+        if p then gone(s,p,0) end
+    end
     if p and p.RetrieveMove then p:RetrieveMove() end
     local client=p and Server.GetOwner(p)
     if client then Server.SendNetworkMessage(client,"SXPracticeWait",{ends=0},true) end
@@ -338,18 +404,56 @@ local function hold(s,p)
     move(p,s.waitAt,P.yaw()-P.side(s.team)*math.pi*.5)
     p:BlockMove()
 end
-local function down(p)
+-- Xenocide counts on a real death. The game's own never ends the count, so a Skulk who stays alive blew up again with
+-- every move. Here it ends with any death in the arena, also one before the blast. His own game keeps a count as well,
+-- which only a new weapon ends. That comes with the next tick: the old one may still be in the middle of its blast.
+local function defuse(s,p)
+    ForEachChildOfType(p,"XenocideLeap",function(w)
+        -- (TEH's has stopped by itself already, but not in his own game.)
+        if w.xenociding or w.xenocideTimeLeft then w.xenociding,s.renew=false,true end
+    end)
+end
+local function renew(s,p)
+    s.renew=nil
+    local old={}
+    ForEachChildOfType(p,"XenocideLeap",function(w) old[#old+1]=w end)
+    for _,w in ipairs(old) do
+        local sound=w.XenocideSoundName
+        w.XenocideSoundName=nil
+        if sound and IsValid(sound) then sound:Stop() DestroyEntity(sound) end
+        local name=w:GetMapName()
+        p:RemoveWeapon(w)
+        DestroyEntity(w)
+        p:GiveItem(name,false)
+    end
+    if p.SetBypassRagdoll then p:SetBypassRagdoll(false) end
+    local bite=p:GetWeaponInHUDSlot(1)
+    if bite then p:SetActiveWeapon(bite:GetMapName()) end
+end
+-- After a Xenocide he first stays where he was, unseen, to look at what it did: this much of the wait.
+local kStay=1.75
+local function down(p,burst)
     local s=session(p)
     if not s then return end
     if s.waitEnds then return end
     local wait=tonumber(kSiegeConfig and kSiegeConfig.preCombatRespawn) or 3
-    fall(p)
+    fall(p,burst)
+    defuse(s,p)
+    if p.GetIsParasited and p:GetIsParasited() then p:RemoveParasite() end
+    if p.GetIsOnFire and p:GetIsOnFire() then
+        if p.Extinguish then p:Extinguish() else p:SetGameEffectMask(kGameEffect.OnFire,false) end
+    end
     if wait<=0 or not p.BlockMove then respawn(p) return end
     dropShield(s)
     local now=Shared.GetTime()
     s.waitEnds,s.waitAt,s.moved=now+wait,spawn(s.team),now
     refill(p)
-    hold(s,p)
+    if burst and p.SetIsVisible then
+        gone(s,p,now+math.min(kStay,wait*.6))
+        p.spawnReductionTime=nil          -- that is for the round's queue
+        p:SetVelocity(Vector(0,0,0))
+        p:BlockMove()
+    else hold(s,p) end
     Server.SendNetworkMessage(Server.GetOwner(p),"SXPracticeWait",{ends=s.waitEnds},true)
 end
 -- Gives true while he has to wait.
@@ -359,6 +463,12 @@ local function waits(s,p,now)
         release(s)
         respawn(p)
         return false
+    end
+    if s.stayEnds then
+        if now<s.stayEnds then return true end
+        gone(s,p,0)
+        s.waitAt=spawn(s.team)
+        hold(s,p)
     end
     -- A Jetpack still lifts, and others can push.
     local d=p:GetOrigin()-s.waitAt
@@ -377,13 +487,13 @@ local function suitOf(p)
     return p.layout
 end
 local function save(p)
-    local s={player=p,playerId=p:GetId(),team=p:GetTeamNumber(),origin=p:GetOrigin(),yaw=p:GetViewAngles().yaw,
+    local s={client=Server.GetOwner(p),player=p,playerId=p:GetId(),team=p:GetTeamNumber(),origin=p:GetOrigin(),yaw=p:GetViewAngles().yaw,
         class=p:GetMapName(),hp=p:GetHealth(),armor=p:GetArmor(),layout=suitOf(p),
         hives={p.oneHive,p.twoHives,p.threeHives,p.fourHives},
         energy=p.GetEnergy and p:GetEnergy(),upgrades=p.GetUpgrades and p:GetUpgrades() or {},
         proto=p.GetPrototypeUpgradeList and p:GetPrototypeUpgradeList() or {},
         traits={},form="Skulk",weapons={},cloakReady=p.siegeCloakReadyAt,pack=p.siegeJumpPack,
-        fuel=p.siegeJumpEnergy,exhausted=p.siegeJumpExhausted}
+        fuel=p.siegeJumpEnergy,exhausted=p.siegeJumpExhausted,parasited=p.GetIsParasited and p:GetIsParasited()}
     if s.pack and SiegeJumpPackTake then SiegeJumpPackTake(p) end
     if p:isa("Exo") then
         s.pilot={}
@@ -457,6 +567,7 @@ local function equip(s)
 end
 local function forget(client,s)
     release(s)
+    if s.swallowed then P.letGo(s) end
     clearBuilds(s)
     for _,ref in ipairs(s.stored or {}) do
         local weapon=life.live(ref)
@@ -509,6 +620,7 @@ end
 -- Back to where he came in from, which is on the pad. aside: next to it, for a player who was AFK.
 local function leave(client,s,aside)
     release(s)
+    if s.swallowed then P.letGo(s) end
     dropShield(s)
     local p=current(s)
     if p and p:GetIsAlive() and Server.GetOwner(p)==client and p:GetTeamNumber()==s.team then
@@ -553,6 +665,8 @@ local function leave(client,s,aside)
             restoreWeapons(p,s)
         end
         prototype(p,s.proto)
+        -- A parasite caught in here stays here.
+        if not s.parasited and p.GetIsParasited and p:GetIsParasited() then p:RemoveParasite() end
         if not s.pilot then p:SetHealth(s.hp) end
         p:SetArmor(s.armor)
         if s.energy then p:SetEnergy(s.energy) end
@@ -712,8 +826,27 @@ function P.buyAlien(p,ids)
     return equip(s)
 end
 
-function P.knockout(player)
-    if session(player) then down(player) return true end
+function P.knockout(player,doer)
+    if P.digest and P.digest(player) then return true end
+    if session(player) then down(player,doer and doer.isa and doer:isa("XenocideLeap")) return true end
+end
+-- For what does not go through P.damage (the Scansor's tether): is this one to be left alone by that one? So is
+-- whoever waits or has his spawn protection, is in his own end, or is not in the arena while the other is.
+function P.spares(player,target)
+    if not P.room then return false end
+    local a,b=session(player),session(target)
+    if not a and not b then return false end
+    return not a or not b or (a.waitEnds or b.waitEnds or b.swallowed or protected(a) or protected(b) or P.safe(target)) and true or false
+end
+-- Something a player put down without the game's own build menu: it is his in here, can be shot, and goes with him.
+function P.keep(player,entity)
+    local s=session(player)
+    if not s then return end
+    s.builds=s.builds or {}
+    local list=s.builds[entity:GetMapName()] or {}
+    s.builds[entity:GetMapName()]=list
+    table.insert(list,{id=entity:GetId(),entity=entity})
+    entity.sxBuilder=s
 end
 -- Keep native placement, orientation, energy, variants and cooldowns. Divert
 -- only the cost, score and per-owner registration during a practice drop.
@@ -760,7 +893,7 @@ if addScore then
         return addScore(self,...)
     end
 end
-for _,name in ipairs({"DropStructureAbility","DropTeamStructureAbility"}) do
+for _,name in ipairs({"DropStructureAbility","DropTeamStructureAbility","ProwlerStructureAbility"}) do
     local cls=_G[name]
     local create=cls and cls.CreateStructure
     if create then
@@ -795,7 +928,7 @@ function DropStructureAbility:DropStructure(p,origin,dir,ability,...)
     local s=session(p)
     if not s then return drop(self,p,origin,dir,ability,...) end
     local id=ability:GetDropStructureId()
-    if s.team~=2 or not p:isa("Gorge") or not p:GetIsAlive() or self:GetParent()~=p
+    if s.team~=2 or not P.mayBuild(p,id) or not p:GetIsAlive() or self:GetParent()~=p
         or not P.inside(p) or P.safe(p) or P.toys[id]~=ability or p.sxDropping
         or (origin-p:GetEyePos()):GetLengthSquared()>4 then return false end
     local limit=ability.GetMaxStructures and ability:GetMaxStructures(12) or LookupTechData(id,kTechDataMaxAmount,-1)
@@ -818,13 +951,15 @@ function DropStructureAbility:DropStructure(p,origin,dir,ability,...)
     if not ok then error(result) end
     return result
 end
+-- The one thing each of TEH's other build weapons can put down in here.
+local only={DropTeamStructureAbility=kTechId.Whip,ProwlerStructureAbility=kTechId.Web}
 for _,key in ipairs({"DropTeamStructureAbility","ProwlerStructureAbility","AdvancedStructureAbility"}) do
     local cls=_G[key]
     local normal=cls and cls.DropStructure
     if normal then
         function cls:DropStructure(player,origin,dir,ability,...)
             if session(player) then
-                if key~="DropTeamStructureAbility" or not ability or ability:GetDropStructureId()~=kTechId.Whip then return false end
+                if not ability or not only[key] or ability:GetDropStructureId()~=only[key] then return false end
                 return DropStructureAbility.DropStructure(self,player,origin,dir,ability,...)
             end
             return normal(self,player,origin,dir,ability,...)
@@ -887,7 +1022,50 @@ local function feed(target,killer,icon)
         end
     end)
 end
-function P.damage(doer,amount,target,point)
+-- What the game does to somebody who is hit, apart from the damage: the mark on his screen, the flinch, a parasite, an
+-- aim knocked off. Each by itself and not the player's OnTakeDamage, which also keeps points and achievements. No alert
+-- for the team, and nothing for the bots of the round to remember.
+local function feel(target,amount,attacker,doer,point,direction,kind)
+    local brain=target.botBrain
+    target.botBrain=nil
+    life.try("practice hit",function()
+        for _,name in ipairs({"Combat","Flinch","Parasite"}) do
+            local mixin=_G[name.."Mixin"]
+            if mixin and mixin.OnTakeDamage and HasMixin(target,name) then
+                mixin.OnTakeDamage(target,amount,attacker,doer,point,direction,kind,true)
+            end
+        end
+        if target:isa("Marine") and (doer:isa("Gore") or doer:isa("Shockwave")) then
+            target.interruptAim,target.interruptStartTime=true,Shared.GetTime()
+        end
+    end)
+    target.botBrain=brain
+end
+-- The game's own DoDamage works out the hit and shows it (hit sound, numbers, red crosshair, blood for everybody near).
+-- Only what it takes off goes through "apply" and not the game's TakeDamage, which would kill for real and count for the
+-- round's statistics. Gives false when nothing was done.
+local function strike(me,apply,doer,amount,target,point,direction,...)
+    local struck=false
+    local function take(_,total,attacker,from,at,dir,armor,hp,kind)
+        struck=true
+        if (total or 0)<=0 then return false,0 end
+        feel(target,total,attacker,from,at,dir,kind)
+        return false,apply(armor or 0,hp or total)
+    end
+    -- A Gorge's Whip tells the commander in the chair what it hit.
+    local tell=SendDamageMessage
+    if tell then SendDamageMessage=function(_,...) if me then return tell(me,...) end end end
+    target.TakeDamage=take
+    local ok,err=pcall(P.strike,doer,amount,target,point,direction,...)
+    target.TakeDamage=nil
+    SendDamageMessage=tell
+    if not ok and not P.strikeFailed then
+        P.strikeFailed=true
+        Shared.Message("[SiegeX] Practice hit effects failed: "..tostring(err))
+    end
+    return ok or struck
+end
+function P.damage(doer,amount,target,point,...)
     if not P.room then return false end
     local attacker=doer:isa("Player") and doer or doer:GetParent()
     if not session(attacker) and HasMixin(doer,"Owner") then attacker=doer:GetOwner() end
@@ -895,15 +1073,30 @@ function P.damage(doer,amount,target,point)
     if source then attacker=current(source) end
     local a,b=session(attacker),target.sxBuilder or session(target)
     if not a and not b then return P.inside(doer) or P.inside(target) end
-    if b and b.waitEnds and not target.sxBuilder then return true end
+    if b and (b.waitEnds or b.swallowed) and not target.sxBuilder then return true end
     if not a or not b or a.team==b.team or (not source and protected(a))
         or (not target.sxBuilder and protected(b)) or amount<=0 then return true end
-    local tech=doer.GetTechId and doer:GetTechId()
-    local kind=doer.GetDamageType and doer:GetDamageType() or
-        (tech and LookupTechData(tech,kTechDataDamageType,kDamageType.Normal)) or kDamageType.Normal
-    local _,armor,hp=GetDamageByType(target,attacker,doer,amount,kind,point or target:GetOrigin(),tech)
     local exo=target:isa("Exo")
-    if (not exo and hp>=target:GetHealth()) or (exo and armor>=target:GetArmor()) then
+    local beaten=false
+    local function apply(armor,hp)
+        local hadArmor,hadHealth=target:GetArmor(),target:GetHealth()
+        if (not exo and hp>=hadHealth) or (exo and armor>=hadArmor) then
+            beaten=true         -- what follows waits until the hit has been shown
+            return (exo and 0 or hadHealth)+math.min(armor,hadArmor)*(kHealthPointsPerArmor or 2)
+        end
+        target:SetArmor(math.max(0,hadArmor-armor))
+        if not exo then target:SetHealth(hadHealth-hp) end
+        return (exo and 0 or hp)+math.min(armor,hadArmor)*(kHealthPointsPerArmor or 2)
+    end
+    if not P.strike or not strike(current(a),apply,doer,amount,target,point or target:GetOrigin(),...) then
+        local tech=doer.GetTechId and doer:GetTechId()
+        local kind=doer.GetDamageType and doer:GetDamageType() or
+            (tech and LookupTechData(tech,kTechDataDamageType,kDamageType.Normal)) or kDamageType.Normal
+        local _,armor,hp=GetDamageByType(target,attacker,doer,amount,kind,point or target:GetOrigin(),tech)
+        apply(armor,hp)
+    end
+    if b and not target.sxBuilder then b.hurt=Shared.GetTime() end
+    if beaten then
         if target.sxBuilder then
             DestroyEntity(target)
             return true
@@ -919,14 +1112,142 @@ function P.damage(doer,amount,target,point)
         if a.score and not target.sxBuilder then
             b.hitScore,b.hitTime,b.hitBy,b.hitIcon=a.score,Shared.GetTime(),a,iconOf(doer)
         end
-        target:SetArmor(math.max(0,target:GetArmor()-armor))
-        if not exo then target:SetHealth(target:GetHealth()-hp) end
     end
     return true
 end
 
+-- A kill by somebody in the arena that did not come through P.damage.
+local function won(s,winner,killer,p,icon)
+    if winner and winner.score then
+        winner.score.kills=winner.score.kills+1
+        dirty=true
+    end
+    s.hitScore=nil
+    feed(p,killer,icon)
+end
+local function waitAtEnd(s,p)
+    local wait=tonumber(kSiegeConfig and kSiegeConfig.preCombatRespawn) or 3
+    if wait<=0 or not p.BlockMove then respawn(p) return end
+    dropShield(s)
+    local now=Shared.GetTime()
+    s.waitEnds,s.waitAt,s.moved=now+wait,spawn(s.team),now
+    hold(s,p)
+    Server.SendNetworkMessage(Server.GetOwner(p),"SXPracticeWait",{ends=s.waitEnds},true)
+end
+Script.Load("lua/siegex/precombat/Devour.lua")
+local carried=SiegeXArenaDevour and SiegeXArenaDevour({current=current,session=session,protected=protected,dropShield=dropShield,
+    prototype=prototype,reload=reload,refill=refill,avatar=avatar,spawn=spawn,clearFloor=floorAt,won=won,wait=waitAtEnd})
+Script.Load("lua/siegex/precombat/Dummy.lua")
+local dummies=SiegeXDummy and SiegeXDummy({current=current,protected=protected,refill=refill,reload=reload,move=move,
+    clearFloor=floorAt,save=save,equip=equip,leave=leaveSafely}) or function() end
+-- A medpack for a hurt marine every so often: the heal, regeneration, sound and effect of the game's, from nobody and for
+-- nothing. The marines' commander has no part in it (below), and it is in none of his statistics. At once when he is low or
+-- asks for one, then not again for preCombat.medpackSeconds. The dummy heals by itself.
+local kMedBelow=.6
+local function medic(s,p,now)
+    local every=tonumber(kSiegeConfig and kSiegeConfig.preCombatMedSeconds) or 15
+    if every<=0 or s.team~=1 or s.dummy or not p:isa("Marine") or not p.AddRegeneration then return end
+    local hp,most=p:GetHealth(),p:GetMaxHealth()
+    if s.medAsked and now-s.medAsked>5 then s.medAsked=nil end
+    if s.medAt and now-s.medAt<every or hp>=most or hp>=most*kMedBelow and not s.medAsked then return end
+    s.medAt,s.medAsked=now,nil
+    p:AddHealth(MedPack.kHealth or kMedpackHeal,false,true)
+    p:AddRegeneration(MedPack.kRegen)
+    p.timeLastMedpack=now
+    p:TriggerEffects("medpack_pickup",{effecthostcoords=p:GetCoords()})
+end
+-- The Crag at the aliens' end (Shared.lua): what one in the round heals, as often, for every alien close to it:
+-- about two Onos wide (2.4 m each), not the 14 m of the round. Any lifeform not named here gets the share of its health that the game gives it.
+local kCragHeal={Skulk=10,Gorge=15,Lerk=16,Fade=25,Onos=80,Prowler=18}
+local kCragReach=5
+local nextNurse=0
+local function nurse(now)
+    if now<nextNurse then return end
+    nextNurse=now+(Crag and Crag.kHealInterval or 2)
+    local crag
+    for id,ent in pairs(shops) do
+        if rawequal(Shared.GetEntity(id),ent) and ent:isa("SXPracticeCrag") then crag=ent end
+    end
+    if not crag then return end
+    local healed=false
+    for _,s in pairs(P.sessions) do
+        local p=s.team==2 and not s.dummy and not s.waitEnds and current(s)
+        if p and p:isa("Alien") and p:GetIsAlive() and p:GetHealthScalar()<1
+            and (p:GetOrigin()-crag:GetOrigin()):GetLength()<=kCragReach then
+            local heal=kCragHeal[EnumToString(kTechId,p:GetTechId())]
+                or Clamp(p:GetMaxHealth()*(Crag.kHealPercentage or .042),Crag.kMinHeal or 7,Crag.kMaxHeal or 42)
+            if p:AddHealth(heal,false,false,false,nil,true)>0 then healed=true end
+        end
+    end
+    crag.healing=healed
+end
+-- What a player in here calls out is not for his team or its commander, who can do nothing for him.
+for _,class in ipairs({MarineTeam or false,AlienTeam or false}) do
+    local alert=class and class.TriggerAlert
+    if alert then class.TriggerAlert=function(self,tech,who,...)
+        if P.room and who and who.isa and who:isa("Player") and P.inside(who) then
+            local s=session(who)
+            if s and tech==kTechId.MarineAlertNeedMedpack then s.medAsked=Shared.GetTime() end
+            return false
+        end
+        return alert(self,tech,who,...)
+    end end
+end
+-- The request key does it before that: ammo, structures, orders, mist, drifters and the ping are not asked for from in here at all, nor is
+-- the commander's supply drop or TEH's own pack for the marine's resources. A medpack is asked of the arena (medic).
+-- Taunts and the like stay. Aliens have no such help in here; theirs are only left out.
+local speak=CreateVoiceMessage
+if speak then
+    function CreateVoiceMessage(p,voice,...)
+        if P.room and p and P.inside(p) then
+            local data=GetVoiceSoundData(voice)
+            local tech=data and data.AlertTechId
+            if tech==kTechId.MarineAlertNeedMedpack then
+                local s=session(p)
+                if s then s.medAsked=Shared.GetTime() end
+                local female=data.SoundFemale and p.GetMarineType and p:GetMarineType()==kMarineVariantsBaseType.female
+                if data.Sound then StartSoundEffectOnEntity(female and data.SoundFemale or data.Sound,p) end
+                return
+            end
+            if voice==kVoiceId.Ping or tech and tech~=kTechId.None then return end
+        end
+        return speak(p,voice,...)
+    end
+end
+-- Nor does a commander, person or bot, build, drop, scan or cast anything in here. Refused before it costs or starts a wait.
+-- Research and the like have no place on the map and go on.
+for _,class in ipairs({MarineCommander or false,AlienCommander or false}) do
+    local act=class and class.ProcessTechTreeActionForEntity
+    if act then class.ProcessTechTreeActionForEntity=function(self,node,pos,normal,pick,turned,entity,trace,target,...)
+        if P.room and node and node:GetRequiresTarget() then
+            -- A pack goes to the marine he clicked, wherever the click itself came down.
+            local who=target and target~=Entity.invalidId and Shared.GetEntity(target)
+            if P.near(pos) or who and P.inside(who) then
+                if not self.isBotRequestedAction then
+                    self:TriggerInvalidSound()
+                    Server.SendNetworkMessage(self,"CommanderError",BuildCommanderErrorMessage("COMMANDERERROR_INVALID_PLACEMENT",pos),true)
+                end
+                return false,false
+            end
+        end
+        return act(self,node,pos,normal,pick,turned,entity,trace,target,...)
+    end end
+end
+-- The bot commander looks for marines under fire, for medpacks and the nano shield, and for some who can use a cat pack.
+-- Nobody else asks this about a marine in here.
+local function notHere(mixin,key)
+    local stock=mixin and mixin[key]
+    if not stock then return end
+    mixin[key]=function(self,...)
+        if P.room and self:isa("Marine") and P.inside(self) then return false end
+        return stock(self,...)
+    end
+end
+notHere(CombatMixin,"GetIsUnderFire")
+notHere(CatPackMixin,"GetCanUseCatPack")
 local function close()
     scores,ranking,dirty,nextPublish={},{},false,0
+    nextNurse=0
     for id,pool in pairs(pools) do
         pools[id]=nil
         if rawequal(Shared.GetEntity(id),pool) then life.try("remove practice pool",DestroyEntity,pool) end
@@ -948,6 +1269,21 @@ local function places(size)
     local c=kSiegeConfig or {}
     local least=tonumber(c.preCombatMin) or 2
     return math.max(least,math.min(tonumber(c.preCombatMax) or 10,math.ceil(size*(tonumber(c.preCombatShare) or 1/3)-.001)))
+end
+-- Killed by what somebody in the arena left on him (fire).
+function P.burnt(target,attacker)
+    local a,b=session(attacker),session(target)
+    if P.digest and P.digest(target) then return true end
+    if not a or not b or a.team==b.team then return false end
+    if b.waitEnds then refill(target) return true end
+    if a.score then
+        a.score.kills=a.score.kills+1
+        dirty=true
+    end
+    b.hitScore=nil
+    feed(target,attacker)
+    down(target)
+    return true
 end
 function P.reset()
     P.attempted,P.nextTick,P.endAt,P.grace=false,0,nil,nil
@@ -1016,6 +1352,11 @@ function P.tick(rules)
         local p=current(s)
         if not p or Server.GetOwner(p)~=client or not p:GetIsAlive() or p:GetTeamNumber()~=s.team then
             forget(client,s)
+        elseif s.renew and not life.try("practice xenocide",renew,s,p) then     -- (not again after an error)
+        elseif s.swallowed then
+            if not life.try("practice devour",carried,s,p,now) then leaveSafely(client,s) end
+        elseif s.dummy then
+            if not waits(s,p,now) then P.tend(s,p,now) end
         else
             local d=P.offset(p)
             if exits(s,d,now) then
@@ -1037,12 +1378,15 @@ function P.tick(rules)
                 respawn(p)
             else
                 updateShield(s,p,now)
+                life.try("practice medpack",medic,s,p,now)
             end
         end
     end
+    life.try("practice crag",nurse,now)
+    if left>kWarning then life.try("practice dummy",dummies,now) end
     -- Everyone on a team counts towards its places, commander, dead players and bots included.
     local size,taken={0,0},{0,0}
-    for _,s in pairs(P.sessions) do taken[s.team]=taken[s.team]+1 end
+    for _,s in pairs(P.sessions) do if not s.dummy then taken[s.team]=taken[s.team]+1 end end
     local nextWaiting,queue={},{}
     for _,p in ipairs(GetEntities("Player")) do
         local team=p:GetTeamNumber()

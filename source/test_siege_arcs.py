@@ -304,7 +304,7 @@ local shops={} local function noTech() end local function never() end
 function Angles() end
 Server={CreateEntity=function() used=used+15
  return setmetatable({supplyAdded=true,supplyCost=15,GetId=function() return 1 end,GetTeam=function() return team end},{__index=function() return function() return 1 end end}) end}
-""" + part("siegex/precombat/Server.lua", "local function shop(", "local function setupShops") + """
+""" + "local function mends() end\n" + part("siegex/precombat/Server.lua", "local function shop(", "local function setupShops") + """
 shop({kMapName="armory"},"AdvancedArmory",0)
 assert(used==80 and shops[1].supplyAdded==false)
 print("Practice shop supply passed")
