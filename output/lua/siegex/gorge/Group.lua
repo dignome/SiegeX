@@ -358,6 +358,16 @@ if Server then
 
     end
 
+    -- Won, lost or drawn: nobody leads a group any more (the next thing is the ready room).
+    local function GetIsRoundOver()
+
+        local rules = GetGamerules and GetGamerules()
+        local state = rules and rules.GetGameState and rules:GetGameState()
+
+        return state ~= nil and (state == kGameState.Team1Won or state == kGameState.Team2Won or state == kGameState.Draw)
+
+    end
+
     local function GetGorge(client)
 
         local player = client and client:GetControllingPlayer()
@@ -502,6 +512,11 @@ if Server then
             return
         end
 
+        if GetIsRoundOver() then
+            SendState(player, group)
+            return
+        end
+
         -- Leading it again overrides the waypoints.
         if GetHasWaypoints(group) then
             EndWaypoints(player, group)
@@ -627,12 +642,16 @@ if Server then
                     group.ids = { }
                     SendState(player, group)
                     Tell(player, "Attack group cleared.")
+                else
+                    SendState(player, nil)      -- (none here: his screen is told so, whatever it shows)
                 end
 
             else
                 local group = groups[player:GetId()]
                 if group then
                     StopLeading(player, group, "You let your attack group go. It stays where it is.")
+                else
+                    SendState(player, nil)      -- (none here: his screen is told so, whatever it shows)
                 end
             end
 
@@ -1084,6 +1103,10 @@ if Server then
 
                 end
 
+                if group.leading and GetIsRoundOver() then
+                    StopLeading(player, group)
+                end
+
                 if (group.leading or GetHasWaypoints(group)) then
                     if now >= (group.nextDoorCheck or 0) then
                         group.nextDoorCheck = now + 0.1
@@ -1149,6 +1172,7 @@ if Client then
     local hidView = false
     local screen
     local leadFrom = 0
+    local gorgeId               -- the Gorge all of this belongs to
 
     Client.HookNetworkMessage("SiegeXGroupState", function(message)
 
@@ -1229,8 +1253,9 @@ if Client then
 
     local function GetLocalGorge()
 
+        -- (Not in the ready room: a Gorge stays one there when the round is over.)
         local player = Client.GetLocalPlayer()
-        if player and player:isa("Gorge") and player:GetIsAlive() then
+        if player and player:isa("Gorge") and player:GetIsAlive() and player:GetTeamNumber() ~= kTeamReadyRoom then
             return player
         end
 
@@ -1391,7 +1416,13 @@ if Client then
             local player = GetLocalGorge()
             local now = Shared.GetTime()
 
-            if not player then
+            -- (Another Gorge than before, as after the ready room or pre-combat, has no group: the
+            -- server has let the old one's go and has nobody to tell.)
+            local id = player and player:GetId() or nil
+            local another = gorgeId ~= nil and id ~= gorgeId
+            gorgeId = id
+
+            if not player or another then
                 ids, leading, centre, marker, focus = { }, false, nil, nil, nil
                 waypoints, waypointCurrent, aimedId = { }, 0, Entity.invalidId
                 SiegeXGorgeGroup.waypointCount = 0

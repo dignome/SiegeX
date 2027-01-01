@@ -15,6 +15,7 @@ Entity={invalidId=-1} Event={Hook=function(n,f) hooks[n]=f end} Script={Load=not
 kTechId={Move='move'} kTeam1Index,kTeam2Index=1,2 PowerPoint={kPowerState={destroyed=1}} HasMixin=function(e,m) return e.mixins and e.mixins[m] end
 Pathing={GetClosestPoint=function(p) return Vector(p.x,0,p.z) end}
 class={} Gorge={}
+kTeamReadyRoom=0 kGameState={Started=5,Team1Won=6,Team2Won=7,Draw=8} state=5 GetGamerules=function() return {GetGameState=function() return state end} end
 """
 def vm(side):
     lua = LuaRuntime(); lua.execute(BASE); lua.execute(side)
@@ -113,6 +114,13 @@ for i=1,40 do run(1) hp=hp-1 end assert(last.SiegeXGroupWaypoints.current==1) ru
 -- Several of them: 30 seconds in all, and a last waypoint ends
 for i=1,4 do ent('Armory',14+i,1).GetHealth=function() return 50 end end a.order=nil a.pos=Vector(11,0,0) a.GiveOrder=function(s,t,_,p) if p.x<12.5 or p.z>5 then toMarker(s,t,_,p) end end at=Vector(11,0,0) key(g,4) run(25) assert(last.SiegeXGroupWaypoints.count==1) run(12) assert(last.SiegeXGroupWaypoints.count==0)
 """)
+s.execute("""
+-- The round over: nobody leads any more, and nobody starts. Without a group the key is answered too.
+errors={} HasMixin=no for i=#ents,1,-1 do ents[i]=nil end g=gorge(0) run(.3) a=whip(g,3) look=a key(g,1) look=nil key(g,1) assert(last.SiegeXGroupState.leading and last.SiegeXGroupState.count==1)
+for _,over in ipairs({6,7,8}) do state=over run(.5) assert(not last.SiegeXGroupState.leading and not a.sxGroupLed and g.view.x==0)
+ key(g,1) assert(not last.SiegeXGroupState.leading) state=5 key(g,1) assert(last.SiegeXGroupState.leading) end
+local h=gorge(1) for _,k in ipairs({2,3}) do local n=#sent key(h,k) assert(#sent==n+1 and sent[#sent].n=='SiegeXGroupState' and sent[#sent].p==h and not sent[#sent].m.leading and sent[#sent].m.count==0) end
+""")
 print("Gorge attack group, server passed")
 c = vm("""
 down={} Client={HookNetworkMessage=function(n,f) hooks[n]=f end,GetLocalPlayer=function() return me end,SendNetworkMessage=function(n,m) assert(regs[n]) for k in pairs(m) do assert(regs[n][k]) end sent[#sent+1]={n=n,m=m} end,
@@ -122,7 +130,7 @@ Angles=function() return {GetCoords=function() return {TransformVector=function(
 Shared.TraceRay=function(a,b) if math.abs(a.y-b.y)<.01 then return {fraction=1} end return {fraction=.5,endPoint=Vector(a.x,0,a.z)} end
 gui=0 GetGUIManager=function() return {CreateGUIScriptSingle=function(_,n) assert(n=='siegex/gorge/GUISiegeXGorgeGroup') gui=gui+1 return {} end} end
 function Gorge:OverrideInput(i) return i end function Gorge:GetDrawWorld() return false end
-me=setmetatable({isa=function(_,k) return k=='Gorge' end,GetIsAlive=yes,GetOrigin=function() return Vector(0,0,0) end,GetViewAngles=function() return {yaw=0} end},{__index=Gorge})
+me=setmetatable({isa=function(_,k) return k=='Gorge' end,GetIsAlive=yes,GetId=function() return myId or 900 end,GetTeamNumber=function() return myTeam or 2 end,GetOrigin=function() return Vector(0,0,0) end,GetViewAngles=function() return {yaw=0} end},{__index=Gorge})
 w={GetIsAlive=yes,GetOrigin=function() return Vector(5,0,0) end,GetClassName=function() return 'Whip' end} ents[7]=w
 function run(t) for i=1,t*50 do now=now+.02 hooks.UpdateClient(.02) end assert(#errors==0,errors[1]) end
 """)
@@ -140,9 +148,15 @@ st.leading=true hooks.SiegeXGroupState(st) run(.2) down.MoveForward=true run(1) 
 local i=me:OverrideInput({move=Vector(1,0,0),commands=5,yaw=0}) assert(i.commands==0 and i.move.x==0 and me:GetDrawWorld())
 me=nil run(.1) assert(SiegeXGorgeGroup.count==0)""")
 c.execute("""
-me=setmetatable({isa=function(_,k) return k=='Gorge' end,GetIsAlive=yes,GetOrigin=function() return Vector(0,0,0) end,GetViewAngles=function() return {yaw=0} end},{__index=Gorge})
+me=setmetatable({isa=function(_,k) return k=='Gorge' end,GetIsAlive=yes,GetId=function() return myId or 900 end,GetTeamNumber=function() return myTeam or 2 end,GetOrigin=function() return Vector(0,0,0) end,GetViewAngles=function() return {yaw=0} end},{__index=Gorge})
 local floor=Shared.TraceRay local d={isa=function(_,k) return k=='FuncDoor' end}
 Shared.TraceRay=function(a,b,_,_,filter) if shut and (a.z<3)~=(b.z<3) and filter and not filter(d) then return {fraction=.5,entity=d} end return floor(a,b) end EntityFilterAll=function() return yes end
 local st={leading=false,count=1} for i=1,8 do st['id'..i]=i==1 and 7 or -1 end hooks.SiegeXGroupState(st) run(.1) st.leading=true hooks.SiegeXGroupState(st) run(.2) shut=true down.MoveForward=true run(3)
 local z=sent[#sent].m.marker.z assert(z>1.5 and z<3,z) shut=false run(1) assert(sent[#sent].m.marker.z>3)""")
+c.execute("""
+-- Leading, and then another Gorge (ready room, pre-combat): the view is his own again.
+local st={leading=true,count=1} for i=1,8 do st['id'..i]=i==1 and 7 or -1 end
+local function lead() hooks.SiegeXGroupState(st) run(.1) assert(SiegeXGorgeGroup.leading and me:OverrideInput({move=Vector(1,0,0),commands=5,yaw=0}).commands==0) end
+local function free() run(.1) assert(not SiegeXGorgeGroup.leading and SiegeXGorgeGroup.count==0) local i=me:OverrideInput({move=Vector(1,0,0),commands=5,yaw=0}) assert(i.commands==5 and i.move.x==1) end
+lead() myId=901 free() lead() myId,myTeam=902,0 free() myTeam=2 run(.1) lead() myTeam=0 free() myTeam=2 run(.1) lead()""")
 print("Gorge attack group, client passed")
