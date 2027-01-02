@@ -7,7 +7,8 @@ function DamageMixin:DoDamage(amount, target, ...)
         if SiegeXPractice.damage(self, amount, target, ...) then return false end
     end
     -- (In the arena the client has to go on too: it draws the blood of his own hits.)
-    if target and not target:isa("Babbler") and not target:isa("Whip") and SiegeGetTruce(target) then
+    if target and not target:isa("Babbler") and not target:isa("Whip") and SiegeGetTruce(target)
+        and not (target.GetIgnoresTruce and target:GetIgnoresTruce()) then
         return false
     end
     if amount and target and target.GetOrigin and self.isa and self:isa("XenocideLeap")

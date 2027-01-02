@@ -148,6 +148,7 @@ Set SiegeDoor2Time above zero to enable the second siege group. It opens no earl
 * ns2siege_weldable emits after 180 cumulative weld seconds by default. Target message starts blank. Set it to water for a pool, or any other listener message. A custom Lua entity can use SignalListenerMixin and RegisterSignalListener to handle the message on the server. All matching listeners within the emit radius receive it. Turn off Once per round to rearm after the cooldown. For immediate early siege, match the target message and channel to Open siege on message and Early siege listen channel on ns2_gamerules. Place a timer in between for a delay.
 * Place ns2siege_crouchspot over a passage too low to stand in, from wall to wall and about 2 m deep. Marine, Fade and Vokex bots duck in it, Exo and Onos bots go round or stop before it (`goAround`). Players are not affected. Server only, `botCrouchSpots` in lua/sg_Config.lua, siegex/field/CrouchSpots.lua. Test: source/test_crouch_spots.py (argument: the TEH folder; with a level file and the folder of level.py also on sg_isolation's real floor).
 * Place ns2siege_breakable for vents, hatches, walls or custom breakables.
+* Place ns2siege_breakabledoor for a sliding door one team uses and the other breaks, with its own times to shut, open and take damage, and signals.
 
 SiegeX supplies its own models, materials, cinematics and sound banks. Place the entities directly on any siege map. No separate map asset pack is required. Avoid overlapping water volumes from different implementations. Keep existing map-specific scripting only where the level needs it.
 
@@ -276,7 +277,7 @@ The server chooses one variation per hit or destruction so listeners hear the sa
 
 SiegeX helps retreating Skulks, Lerks, Fades and Onos choose a built Crag or Hive. The installed game still chooses when to retreat and how to traverse tunnels. Ground movement includes Onos yielding, sidesteps, ledge checks, multilevel goal selection, vertical stuck recovery and path start correction.
 
-Alien team memory ignores marine targets until 15 seconds before front opens and filters targets inside type 1 cleanup volumes until siege opens. Eligible locked enemy breakables must have maximum health below breakableDoorTargetBelow (default 4500). func_door has armorHealth: damage its armor takes before its health, whole again each round, not repaired by welding. Build 347 uses its path blocker lookup. TEH uses a short forward trace and its existing attack action when idle. On both, a bot of any lifeform whose target or destination can only be reached through such a shut door goes to the door and strikes it until it is open (field/BreakDoor.lua), also when it already sees a marine behind it; a marine on its own side comes first, and a bot under 65% health does not. Heavy siege walls remain outside this rule. Same-name location queries are combined during alien bot decisions only.
+Alien team memory ignores marine targets until 15 seconds before front opens and filters targets inside type 1 cleanup volumes until siege opens. Eligible locked enemy breakables must have maximum health below breakableDoorTargetBelow (default 4500) and have reached their damageFrom moment. ns2siege_breakabledoor has armorHealth: damage its armor takes before its health, whole again each round, not repaired by welding. Build 347 uses its path blocker lookup. TEH uses a short forward trace and its existing attack action when idle. On both, a bot of any lifeform whose target or destination can only be reached through such a shut door goes to the door and strikes it until it is open (field/BreakDoor.lua), also when it already sees a marine behind it; a marine on its own side comes first, and a bot under 65% health does not. Heavy siege walls remain outside this rule. Same-name location queries are combined during alien bot decisions only.
 
 The switches are grouped under botFieldEnabled in lua/sg_Config.lua. Slop Siege is excluded. Add other custom field AI maps to botFieldPlanMaps or set kSiegeMapHasBotLogic on the server. Commander opt-outs are separate. Run source/test_field_bots.py with Python, lupa.luajit21 and the TEH mod directory as an optional argument. The tests use simulated map geometry and entities.
 
@@ -452,7 +453,7 @@ goes back to ns2siege+ by ZycaR.
   https://github.com/TheRealNin/SiegePlusPlus
 * [CN] Siege++++ by T1Mba (Workshop 2974818616). The direct base of SiegeX++.
 * SiegeMod by Kyle Abent (2015), from the NS2 CustomEntitesMod by JimWest (2012). The
-  breakable door (func_door) is modelled on theirs.
+  breakable door (ns2siege_breakabledoor) is modelled on theirs.
   https://github.com/KyleAbent/ns2siege
 * TheDudes Server Files. The Gorge structure requests are adapted from it.
 * Natural Selection 2 by Unknown Worlds Entertainment. The game's own code and assets.

@@ -870,7 +870,7 @@ these entities do not exist.
     ns2siege_breakable           Vent grate, hatch, wall or your own model, to be broken
     ns2siege_combat_teleport     Place of the entrance to the pre-combat arena
     ns2siege_crouchspot          Low passage: bots duck in it, big ones go round
-    func_door                    Door with health that one team uses and the other breaks
+    ns2siege_breakabledoor       Door with health that one team uses and the other breaks
 
   Known from Siege++, with additions
     ns2_gamerules                Second siege doors, early siege, pre-combat, view distance,
@@ -881,8 +881,8 @@ these entities do not exist.
 
 Signals
 
-Buttons, panels, timers, breakables and doors send a signal. Water, timers, ns2siege_funcmaid
-and ns2_gamerules act on one. The two are linked when
+Buttons, panels, timers, breakables and doors send a signal. Water, timers, breakable doors,
+ns2siege_funcmaid and ns2_gamerules act on one. The two are linked when
 
   * the message is the same: "Target message" or "Emit message" on the sender, "Listen
     message", "Start message" and so on at the receiver
@@ -938,23 +938,45 @@ included, whether or not the doors are open. Power nodes are spared. With Siege2
 gets the kill for a marine it reeled in within the last 5 seconds.
 
 
-func_door - breakable door
+ns2siege_breakabledoor - breakable door
 
 The game's sliding door with health. Its own team opens it with the use key for a few seconds.
-The other team breaks it, and then it stays open until it is welded. It stands open until the
-front doors open, and is whole again each round.
+The other team breaks it, and then it stays open until it is welded. It is whole again each
+round. Left as placed, it stands open until the front doors open and then shuts.
 
+    Belongs to                         Who uses and welds it: marines, aliens or nobody. A door of
+                                       nobody's can be broken by both teams, and only opens by
+                                       being broken, by time or by signal.
+    Shuts                              At round start, when the front doors open, or only by hand:
+                                       it stands open until its team shuts it with the use key,
+                                       which works once the front doors are open.
+    Opens at                           Never, or a moment of the round. Opens then and stays open
+                                       for the rest of the round, without use key, damage or
+                                       welding.
+    Time adjust (seconds)              For "Opens at". Minus is earlier, plus is later.
+    Can be broken by                   The other team or both.
+    Can be damaged from                The moment from which it takes damage. Only while it is
+                                       shut. "Round start" also goes before the truce that
+                                       otherwise holds until the front doors open.
     Health                             At most 8191.
     Armor (damage it takes)            Damage it takes before health is lost. Can be far higher.
                                        Welding does not bring it back.
-    Scale health on team size          Health times the number of players in the other team.
-    Opens at sudden death              Opens then and stays open for the rest of the round.
-    Seconds before sudden death        Opens that much earlier.
-    Message when it opens              Chat line for the other team.
-    Message when it is broken          Chat line for its own team.
+    Scale health on team size          Health times the number of players in the other team. For a
+                                       door of nobody's, the larger team.
     Weldable                           Off: once broken it stays open for the round.
-    Starts open                        Stays open until its team shuts it with the use key.
-    Team                               Who uses and welds it: marines or aliens.
+    Weld rate (%)                      100 is the normal speed.
+    Shuts again at (% health)          A broken door stays open until it is welded to this much.
+                                       0: it shuts with the first weld.
+    Open on message                    This signal opens it, as "Opens at" does.
+    Shut on message                    This signal shuts and locks it. A broken one stays open
+                                       until it is welded.
+    Listen channel                     Channel of both messages.
+    Emit message, channel, radius      Signal sent when it is broken open.
+    Chat line when it opens            For the other team, when time or a signal opens it.
+    Chat line when it is broken        For its own team.
+
+Alien bots break a shut door that is in their way, if it can be damaged by then and has less than
+4500 health (breakableDoorTargetBelow in sg_Config.lua). Marine bots do not break doors.
 
 
 siegejumppackdrop and siegeninjacloakdrop - pickups

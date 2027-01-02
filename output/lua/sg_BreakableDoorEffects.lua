@@ -3,7 +3,7 @@
 -- The game picks the sound and the sparks of a hit by the surface of what was hit, and it has a
 -- "door" surface with sounds of its own: the Onos' gore on a door (alien/onos/gore_hit_door) and
 -- bullets off a door (materials/door/ricochet) are in the stock hit effects, the Skulk's bite on
--- a door (alien/skulk/bite_hit_door) is in the sound bank but nothing plays it. A func_door
+-- a door (alien/skulk/bite_hit_door) is in the sound bank but nothing plays it. A breakable door
 -- counted as any marine structure ("thin_metal" or "metal").
 --
 --   * A hit on a SiegeBreakableDoor is a hit on the "door" surface.

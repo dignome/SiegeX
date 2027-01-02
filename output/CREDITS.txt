@@ -13,7 +13,7 @@ goes back to ns2siege+ by ZycaR.
   https://github.com/TheRealNin/SiegePlusPlus
 * [CN] Siege++++ by T1Mba (Workshop 2974818616). The direct base of SiegeX++.
 * SiegeMod by Kyle Abent (2015), from the NS2 CustomEntitesMod by JimWest (2012). The
-  breakable door (func_door) is modelled on theirs.
+  breakable door (ns2siege_breakabledoor) is modelled on theirs.
   https://github.com/KyleAbent/ns2siege
 * NS2: Combat by Faultline Games and Unknown Worlds Entertainment (2014), by way of
   "Devour (fixed)" (Workshop 2798421339) and the TEH siege mod pack. The strike

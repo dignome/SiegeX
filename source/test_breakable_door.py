@@ -1,9 +1,9 @@
-"""func_door: health and armorHealth, and how long one Onos needs (TEH's Gore: 180 a hit)."""
+"""ns2siege_breakabledoor: health and armorHealth, and how long one Onos needs (TEH's Gore: 180 a hit)."""
 from pathlib import Path
 from lupa.luajit21 import LuaRuntime
 
 ROOT = Path(__file__).resolve().parents[1] / "output"
-MODS = [ROOT, ROOT.parents[1] / "siegexplusplus/output"]
+MODS = [p for p in (ROOT, ROOT.parents[1] / "siegexplusplus/output") if p.exists()]
 INTERVAL = 1.13333 / 1.35            # smash clip / Onos:ModifyAttackSpeed
 
 def door(path, health, armor):
@@ -18,13 +18,13 @@ def door(path, health, armor):
     Door={kState={Open=1,Welded=2},kStateSound={}} LiveMixin={kMaxHealth=8191,kMaxArmor=2045}
     kSiegeConfig={}
     ScriptActor={OnInitialized=function()end,OnCreate=function()end,Reset=function()end,OnUpdate=function()end}
-    function class(n) _G[n]={} return function()end end
+    function class(n) local c={} _G[n]=c return function(b) setmetatable(c,{__index=b}) end end
     """)
     lua.execute((path / "lua/sg_Config.lua").read_text())
     lua.execute((path / "lua/sg_BreakableDoor.lua").read_text())
     return lua.eval("""function(h,a)
         local C=SiegeBreakableDoor
-        for _,n in ipairs({'SetModel','SetPhysicsType','SetPhysicsGroup','SetTeamNumber','AddTimedCallback'}) do C[n]=function()end end
+        for _,n in ipairs({'SetModel','SetPhysicsType','SetPhysicsGroup','SetTeamNumber','AddTimedCallback','SetSignalRange','RegisterSignalListener','SyncDoorObstacle'}) do C[n]=function()end end
         function C:GetOrigin()end function C:GetMaxHealth()return self.maxHealth end function C:GetHealth()return self.health end
         function C:SetMaxHealth(v)assert(v<=8191)self.maxHealth=v end function C:SetHealth(v)self.health=v end
         function C:SetMaxArmor(v)assert(v<=2045)self.maxArmor=v end function C:SetArmor(v)self.armor=v end

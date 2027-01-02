@@ -15,7 +15,6 @@ if BotPathing_FindPathBlocker then
     local function FindDoor(player, points, info, firstIndex, maxDist)
 
         local team = player:GetTeamNumber()
-        local enemyTeam = GetEnemyTeamNumber(team)
         local area = team == kTeam1Index and Pathing.PolyArea_StructureTeam2 or Pathing.PolyArea_StructureTeam1
         local origin = player:GetOrigin()
         local numPoints = #points
@@ -31,7 +30,7 @@ if BotPathing_FindPathBlocker then
 
                 local nearest, nearestDist
                 for _, door in ipairs(GetEntitiesWithinRange("SiegeBreakableDoor", point, kDoorRange)) do
-                    if door:GetTeamNumber() == enemyTeam and door:GetIsLocked() and door:GetHealth() > 0 and door:GetIsBotTarget() and not F.hidden(door) then
+                    if door:GetTeamNumber() ~= team and door:GetIsLocked() and door:GetHealth() > 0 and door:GetIsBotTarget() and not F.hidden(door) then
                         local dist = (door:GetOrigin() - point):GetLengthXZ()
                         if not nearest or dist < nearestDist then
                             nearest, nearestDist = door, dist
@@ -88,7 +87,7 @@ end
 -- TEH has no path blocker attack memory. Only consider a door physically
 -- blocking the next step. Leave existing combat and retreat choices alone.
 local function eligible(door)
-    return door and door:isa("SiegeBreakableDoor") and door:GetTeamNumber() == kTeam1Index
+    return door and door:isa("SiegeBreakableDoor") and door:GetTeamNumber() ~= kTeam2Index
         and door:GetIsLocked() and door:GetHealth() > 0 and door:GetIsBotTarget() and not F.hidden(door)
 end
 

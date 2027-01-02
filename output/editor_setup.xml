@@ -1312,27 +1312,58 @@
         <parameter name="emitMessage" type="string" label="Emit message" help="Signal sent when the door starts to open." default=""/>
     </class>
 
-    <!-- The breakable door of maps made for the older Siege mod (lua/sg_BreakableDoor.lua). -->
-    <class name="func_door">
+    <!-- The breakable door (lua/sg_BreakableDoor.lua). -->
+    <class name="ns2siege_breakabledoor" label="Breakable door">
         <model>
             <file>models/misc/door/door.model</file>
             <scale>scale</scale>
         </model>
-        <parameter name="scale" type="vector" label="Scale" default="1.0, 1.0, 1.0"/>
         <parameter name="name" label="Name" type="string"/>
-        <parameter name="health" type="real" label="Health" help="Health of the door (at most 8191)." default="150.0"/>
-        <parameter name="armorHealth" type="real" label="Armor (damage it takes)" help="Damage the armor takes before the health is touched. May be far above 8191. Whole again each round; welding repairs health only." default="0.0"/>
-        <parameter name="scaleHealthOnTeamSize" type="boolean" label="Scale health on team size" help="Health times the number of players of the other team, worked out when the round starts." default="false"/>
-        <parameter name="opensAtSuddenDeath" type="boolean" label="Opens at sudden death" help="When sudden death starts the door opens, if it is not broken or open already, and stays open until the round is reset." default="false"/>
-        <parameter name="suddenDeathLead" type="real" label="Seconds before sudden death" help="With Opens at sudden death: the door opens this many seconds before sudden death starts." default="0.0"/>
-        <parameter name="openMessage" type="string" label="Message when it opens" help="With Opens at sudden death: a chat line for the other team when the door opens that way, if it was locked until then."/>
-        <parameter name="brokenMessage" type="string" label="Message when it is broken" help="A chat line for the door's own team when the other team breaks it open. Empty: nothing is said."/>
-        <parameter name="weldable" type="boolean" label="Weldable" help="Off: the door cannot be welded; once it is broken open it stays open until the round is reset." default="true"/>
-        <parameter name="startsOpen" type="boolean" label="Starts open" help="Each round the door stands open, also after the front doors have opened, until a player of its team shuts it with the use key. From then on it is locked as usual." default="false"/>
-        <parameter name="teamNumber" type="choice" label="Team" default="1" help="The team that can open and weld the door; the other team can break it.">
+        <parameter name="scale" type="vector" label="Scale" default="1.0, 1.0, 1.0"/>
+        <parameter name="belongsTo" type="choice" label="Belongs to" default="1" help="Who uses and welds the door. Nobody: no use key and no welding, and both teams can break it.">
             <choice label="Marines" value="1"/>
             <choice label="Aliens" value="2"/>
+            <choice label="Nobody" value="3"/>
         </parameter>
+        <parameter name="shuts" type="choice" label="Shuts" default="1" help="Only by hand: it stands open until somebody of its team shuts it with the use key, which works once the front doors are open.">
+            <choice label="At round start" value="0"/>
+            <choice label="When the front doors open" value="1"/>
+            <choice label="Only by hand" value="2"/>
+        </parameter>
+        <parameter name="opensAt" type="choice" label="Opens at" default="0" help="Opens then and stays open for the round: no use key, no damage, no welding.">
+            <choice label="Never" value="0"/>
+            <choice label="Round start" value="1"/>
+            <choice label="Front doors open" value="2"/>
+            <choice label="Siege doors open" value="3"/>
+            <choice label="Second siege doors open" value="4"/>
+            <choice label="Sudden death" value="5"/>
+        </parameter>
+        <parameter name="openTimeAdjust" type="real" label="Time adjust (seconds)" default="0.0" help="For Opens at. Minus opens it earlier, plus later."/>
+        <parameter name="breakableBy" type="choice" label="Can be broken by" default="0">
+            <choice label="The other team" value="0"/>
+            <choice label="Both teams" value="1"/>
+        </parameter>
+        <parameter name="damageFrom" type="choice" label="Can be damaged from" default="2" help="Only while it is shut. Second siege doors counts as siege doors on a map without them.">
+            <choice label="Round start" value="1"/>
+            <choice label="Front doors open" value="2"/>
+            <choice label="Siege doors open" value="3"/>
+            <choice label="Second siege doors open" value="4"/>
+            <choice label="Sudden death" value="5"/>
+        </parameter>
+        <parameter name="health" type="real" label="Health" help="Health of the door (at most 8191)." default="150.0"/>
+        <parameter name="armorHealth" type="real" label="Armor (damage it takes)" help="Damage the armor takes before the health is touched. May be far above 8191. Whole again each round; welding repairs health only." default="0.0"/>
+        <parameter name="scaleHealthOnTeamSize" type="boolean" label="Scale health on team size" help="Health times the number of players of the other team, worked out when the round starts. Armor is not multiplied." default="false"/>
+        <parameter name="weldable" type="boolean" label="Weldable" help="Off: the door cannot be welded; once it is broken open it stays open until the round is reset." default="true"/>
+        <parameter name="weldRate" type="real" label="Weld rate (%)" help="100 is the normal speed of welders and MACs, 50 half of it." default="100.0"/>
+        <parameter name="shutsAtHealth" type="real" label="Shuts again at (% health)" help="A broken door stays open until it is welded to this much. 0: it shuts with the first weld." default="0.0"/>
+        <parameter name="openOnMessage" type="string" label="Open on message" default="" help="This signal opens the door for the rest of the round, as Opens at does."/>
+        <parameter name="shutOnMessage" type="string" label="Shut on message" default="" help="This signal shuts and locks the door. A broken one stays open until it is welded."/>
+        <parameter name="listenChannel" type="integer" label="Listen channel" default="0"/>
+        <parameter name="emitMessage" type="string" label="Emit message" default="" help="Signal sent when the door is broken open."/>
+        <parameter name="emitChannel" type="integer" label="Emit channel" default="0"/>
+        <parameter name="signalRange" type="distance" label="Emit radius" default="1000"/>
+        <parameter name="openChat" type="string" label="Chat line when it opens" help="For the other team, when it opens by time or signal and was shut until then. Both teams for a door of nobody's."/>
+        <parameter name="brokenChat" type="string" label="Chat line when it is broken" help="For its own team. Both teams for a door of nobody's. Empty: nothing is said."/>
     </class>
 
     <class name="ns2siege_funcmaid">

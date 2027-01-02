@@ -1,4 +1,4 @@
--- Alien bots break a shut door (func_door) that stands between them and what they are after.
+-- Alien bots break a shut door (ns2siege_breakabledoor) that stands between them and what they are after.
 --
 -- A shut door is a hole in the pathing floor. A marine behind it was still seen by the bots: they went on "attacking"
 -- him from the wrong side of it and never touched the door, as DoorTarget.lua leaves a bot that has a target alone
@@ -38,7 +38,7 @@ local function kindOf(player)
 end
 
 local function eligible(door)
-    return door and door:isa("SiegeBreakableDoor") and door:GetTeamNumber() == kTeam1Index and door:GetIsLocked()
+    return door and door:isa("SiegeBreakableDoor") and door:GetTeamNumber() ~= kTeam2Index and door:GetIsLocked()
         and door:GetHealth() > 0 and door:GetIsBotTarget() and not F.hidden(door)
 end
 
